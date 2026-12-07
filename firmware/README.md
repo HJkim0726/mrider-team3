@@ -123,6 +123,16 @@ cd firmware/bench
 pio run -e i2c_scan     -t upload -t monitor      # step 3
 pio run -e as5600_check -t upload -t monitor      # step 4
 pio run -e quad_count   -t upload -t monitor      # step 5
+pio run -e calibrate_vehicle -t upload -t monitor # guided calibration (press 'p' to emit JSON)
+```
+
+To automatically validate and apply the `MITT_CAL_JSON` output from `calibrate_vehicle` into
+[`vehicle_config.hpp`](vehicle/src/vehicle_config.hpp) (with host C++ verification and `git diff`,
+plus optional `--flash`):
+
+```bash
+python3 scripts/apply_vehicle_calibration.py --port /dev/ttyACM0          # review diff first
+python3 scripts/apply_vehicle_calibration.py --port /dev/ttyACM0 --flash  # apply + upload
 ```
 
 Each environment builds **exactly one** source file. There is no shared state between them, so

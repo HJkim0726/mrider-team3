@@ -6,15 +6,26 @@ namespace mitt {
 
 // Populate from the measured lock-to-lock sweep, rollout and current-limited
 // tuning for each car. A blank profile can publish telemetry but cannot arm.
+// BEGIN vehicle1
 constexpr VehicleConfig vehicle1{};
+// END vehicle1
+
+// BEGIN vehicle2
 constexpr VehicleConfig vehicle2{};
+// END vehicle2
+
+// BEGIN vehicle3
 constexpr VehicleConfig vehicle3 = []() {
     VehicleConfig cfg{};
     // Measured 2026-11-29 (firmware/bench/src/kbd_drive.cpp): forward drive decreases raw QDC count.
     cfg.drive.encoderReverse = true;
     return cfg;
 }();
+// END vehicle3
+
+// BEGIN vehicle88
 constexpr VehicleConfig vehicle88{};
+// END vehicle88
 
 constexpr VehicleConfig configFor(int vehicle) {
     switch (vehicle) {

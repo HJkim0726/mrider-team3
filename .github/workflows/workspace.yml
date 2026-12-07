@@ -72,6 +72,7 @@ jobs:
             -I firmware/bench/src firmware/bench/tests/cal_math_test.cpp \
             -o "$RUNNER_TEMP/mitt-cal"
           "$RUNNER_TEMP/mitt-cal"
+          python3 scripts/test_apply_vehicle_calibration.py
       - name: build every bench environment
         working-directory: firmware/bench
         run: pio run

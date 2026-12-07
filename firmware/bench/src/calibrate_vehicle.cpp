@@ -96,6 +96,8 @@ IbusReader ibus;
 
 struct CalibrationState {
   int vehicleNumber = 3;
+  float leftDeg = 0.0f;
+  float rightDeg = 0.0f;
   mitt_cal::SteeringCalResult steering{};
   mitt_cal::RolloutCalResult rollout{};
   bool failsafeVerified = false;
@@ -269,6 +271,8 @@ void step2SteeringCal() {
     Serial.printf("FAIL: %s\n\n", cal.steering.error);
     return;
   }
+  cal.leftDeg = leftDeg;
+  cal.rightDeg = rightDeg;
   Serial.printf("PASS: lowCount=%u centerCount=%u highCount=%u radiansPerCount=%.6f\n\n",
                 cal.steering.lowCount, cal.steering.centerCount,
                 cal.steering.highCount, cal.steering.radiansPerCount);
@@ -444,7 +448,23 @@ void printVehicleConfigSnippet() {
                 cal.failsafeVerified ? "verified in Step 4" : "TODO: pass Step 4");
   Serial.println(F("    return cfg;"));
   Serial.println(F("}();"));
-  Serial.println(F("// ==============================================================\n"));
+  Serial.println(F("// =============================================================="));
+  const float eff = cal.effortUsPerMps > 0.0f ? cal.effortUsPerMps : 200.0f;
+  Serial.printf(
+      "MITT_CAL_JSON {\"vehicle\":%d,\"leftDeg\":%.2f,\"rightDeg\":%.2f,"
+      "\"steering\":{\"lowCount\":%u,\"centerCount\":%u,\"highCount\":%u,"
+      "\"radiansPerCount\":%.7f,\"kp\":350.0,\"ki\":0.0,\"kd\":15.0,"
+      "\"maxEffortUs\":180,\"polarity\":%d},"
+      "\"drive\":{\"metersPerTick\":%.7f,\"speedLimitMps\":0.60,"
+      "\"effortUsPerMps\":%.2f,\"slewUsPerSecond\":400.0,\"maxEffortUs\":180,"
+      "\"polarity\":%d,\"encoderReverse\":%s},"
+      "\"receiverFailsafeVerified\":%s}\n\n",
+      cal.vehicleNumber, cal.leftDeg, cal.rightDeg,
+      cal.steering.lowCount, cal.steering.centerCount, cal.steering.highCount,
+      cal.steering.radiansPerCount, cal.steeringPolarity,
+      cal.rollout.metersPerTick, eff, cal.drivePolarity,
+      cal.rollout.encoderReverse ? "true" : "false",
+      cal.failsafeVerified ? "true" : "false");
 }
 
 void setVehicleNumber() {
