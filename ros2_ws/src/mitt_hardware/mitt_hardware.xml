@@ -1,0 +1,9 @@
+<library path="mitt_hardware">
+  <class name="mitt_hardware/MittSystem"
+         type="mitt_hardware::MittSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      MITT drive-by-wire ros2_control SystemInterface plugin bridging /mitt/dbw/command and /mitt/dbw/status.
+    </description>
+  </class>
+</library>

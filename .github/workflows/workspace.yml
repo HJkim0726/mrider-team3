@@ -41,11 +41,6 @@ permissions:
   contents: read
 
 jobs:
-  # The bench sketches were written on 2026-11-07, syntax-checked against stub
-  # headers with g++, and never compiled for the actual part - which the
-  # firmware README said out loud and nothing did anything about. A procedure
-  # that tells thirteen students to flash something should know the something
-  # builds. Minutes, and it needs no hardware.
   firmware:
     runs-on: ubuntu-latest
     steps:
@@ -56,13 +51,28 @@ jobs:
       - name: cache the pinned teensy platform
         uses: actions/cache@v4
         with:
-          path: ~/.platformio
-          key: pio-${{ hashFiles('firmware/bench/platformio.ini') }}
-      - name: install platformio
-        run: pip install --quiet platformio
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+          key: pio-${{ hashFiles('firmware/*/platformio.ini') }}
+      - name: install PlatformIO
+        run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install --quiet platformio==6.1.19 cmake==3.30.9
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+      - name: test vehicle control on host
+        working-directory: firmware/vehicle
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined \
+            -fno-sanitize-recover=undefined \
+            -I src src/control.cpp tests/control_test.cpp -o "$RUNNER_TEMP/mitt-control"
+          "$RUNNER_TEMP/mitt-control"
       - name: build every bench environment
         working-directory: firmware/bench
         run: pio run
+      - name: build vehicle firmware and generate Humble message support
+        working-directory: firmware/vehicle
+        run: pio run -e vehicle3
 
   # Seconds, no ROS, runs on every touch of the workspace. Catches the
   # empty-directory class on its own.
@@ -197,6 +207,7 @@ jobs:
           set -euo pipefail
           cd ros2_ws
           set +u; source setup_env.sh; set -u
-          colcon test --packages-select mitt_description \
+          colcon test --packages-select mitt_description mitt_hardware \
             --ctest-args -R '^functional_' --event-handlers console_direct+
           colcon test-result --test-result-base build/mitt_description --verbose
+          colcon test-result --test-result-base build/mitt_hardware --verbose

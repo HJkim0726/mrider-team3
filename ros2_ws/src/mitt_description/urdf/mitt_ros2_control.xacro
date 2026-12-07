@@ -31,6 +31,9 @@
         <xacro:unless value="${sim}">
           <!-- Track B. Bridges to /mitt/dbw/command and /mitt/dbw/status. -->
           <plugin>mitt_hardware/MittSystem</plugin>
+          <param name="wheel_radius">${dims['wheel_radius']}</param>
+          <param name="wheelbase">${dims['wheelbase']}</param>
+          <param name="track_width">${dims['track_width']}</param>
         </xacro:unless>
       </hardware>
 
