@@ -68,3 +68,6 @@ docs/images/.system-overview.gv
 
 # pytest
 .pytest_cache/
+
+# PlatformIO build output
+/firmware/**/.pio/

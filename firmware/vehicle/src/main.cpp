@@ -1,0 +1,54 @@
+#include "board.hpp"
+#include "imu.hpp"
+#include "ros.hpp"
+#include "vehicle_config.hpp"
+
+#include <Arduino.h>
+
+namespace {
+mitt::Controller controller(mitt::vehicleConfig);
+IntervalTimer controlTimer;
+
+mitt::Command latestCommand;
+struct FeedbackSnapshot {
+    mitt::ControlFeedback data;
+    uint32_t measuredUs = 0;
+    uint32_t generation = 0;
+};
+FeedbackSnapshot feedback;
+
+void controlTick() {
+    const uint32_t now = micros();
+    const bool onTime = !feedback.generation || now - feedback.measuredUs <= 7500;
+    const auto result = controller.step({now, onTime, mitt::readBoard(now), latestCommand});
+    mitt::applyOutputs(result.actuation);
+    feedback = {result.feedback, now, feedback.generation + 1};
+}
+
+} // namespace
+
+void setup() {
+    mitt::startBoard();
+    controlTimer.priority(64);
+    controlTimer.begin(controlTick, mitt::controlPeriodUs);
+    mitt::startRos();
+}
+
+void loop() {
+    static uint32_t acknowledged = 0;
+    noInterrupts();
+    const FeedbackSnapshot snapshot = feedback;
+    if (snapshot.generation != acknowledged) {
+        acknowledged = snapshot.generation;
+        mitt::feedWatchdog();
+    }
+    interrupts();
+
+    const auto command = mitt::pollRos(snapshot.data, snapshot.measuredUs);
+    noInterrupts();
+    latestCommand = command;
+    interrupts();
+
+    mitt::ImuSample sample;
+    if (mitt::pollImu(sample)) mitt::publishImu(sample);
+}

@@ -37,7 +37,9 @@
 
 namespace {
 
-constexpr uint8_t kAS5600 = 0x36;  // the only device this bus should carry
+constexpr uint8_t kAS5600 = 0x36;   // the only device Wire should carry
+constexpr uint8_t kBNO085A = 0x4A;  // BNO085 default I2C address on Wire1
+constexpr uint8_t kBNO085B = 0x4B;  // BNO085 alternate I2C address on Wire1
 
 // 100 kHz, not 400. A bench rig is a metre of unshielded hookup wire next to a
 // motor; standard mode has the noise margin and nothing here needs the speed.
@@ -56,11 +58,13 @@ void setup() {
 
   Wire.begin();
   Wire.setClock(kBusHz);
+  Wire1.begin();
+  Wire1.setClock(kBusHz);
 
   Serial.println();
-  Serial.println(F("MRider bench step 3 -- I2C scan"));
-  Serial.println(F("SDA = pin 18, SCL = pin 19 (fixed by hardware)"));
-  Serial.println(F("Expect exactly one device: 0x36, the AS5600."));
+  Serial.println(F("MRider bench step 3 -- I2C scan (Wire + Wire1)"));
+  Serial.println(F("Wire  (AS5600): SDA = pin 18, SCL = pin 19 -> expect 0x36 alone"));
+  Serial.println(F("Wire1 (BNO085): SDA1 = pin 17, SCL1 = pin 16 -> expect 0x4A or 0x4B alone"));
   Serial.println();
 }
 
@@ -68,7 +72,7 @@ void loop() {
   uint8_t found = 0;
   uint8_t last = 0;
 
-  Serial.println(F("--- scan ---"));
+  Serial.println(F("--- scan Wire (pins 18/19, AS5600) ---"));
   for (uint8_t addr = kFirstAddr; addr <= kLastAddr; addr++) {
     Wire.beginTransmission(addr);
     if (Wire.endTransmission() == 0) {
@@ -79,22 +83,45 @@ void loop() {
   }
 
   if (found == 0) {
-    Serial.println(F("FAIL  nothing answered."));
+    Serial.println(F("FAIL  nothing answered on Wire."));
     Serial.println(F("      The bus idles HIGH through its pull-ups. Meter SDA"));
     Serial.println(F("      and SCL against GND with the sensor unplugged: both"));
     Serial.println(F("      must read 3.3 V. If they read 0 V the pull-ups are"));
     Serial.println(F("      missing or the rail is not there, and no sensor"));
     Serial.println(F("      fault is involved."));
   } else if (found == 1 && last == kAS5600) {
-    Serial.println(F("PASS  0x36 alone. Go to step 4 (as5600_check)."));
+    Serial.println(F("PASS  Wire: 0x36 alone. Go to step 4 (as5600_check)."));
   } else if (found == 1) {
-    Serial.printf("FAIL  one device, but it is 0x%02X and not 0x36.\n", last);
+    Serial.printf("FAIL  Wire: one device, but it is 0x%02X and not 0x36.\n", last);
     Serial.println(F("      This is not an AS5600. Check what is on the cable."));
   } else {
-    Serial.printf("FAIL  %u devices. The design is ONE per bus.\n", found);
+    Serial.printf("FAIL  Wire: %u devices. The design is ONE per bus.\n", found);
     Serial.println(F("      A second address means a second breakout still on"));
     Serial.println(F("      the rail, or a second pull-up pair fighting the"));
     Serial.println(F("      first. Find it now, not during a steering test."));
+  }
+
+  uint8_t found1 = 0;
+  uint8_t last1 = 0;
+  Serial.println(F("--- scan Wire1 (pins 17/16, BNO085) ---"));
+  for (uint8_t addr = kFirstAddr; addr <= kLastAddr; addr++) {
+    Wire1.beginTransmission(addr);
+    if (Wire1.endTransmission() == 0) {
+      Serial.printf("  device at 0x%02X\n", addr);
+      found1++;
+      last1 = addr;
+    }
+  }
+
+  if (found1 == 0) {
+    Serial.println(F("INFO  Wire1: nothing answered (OK if BNO085 is not wired yet;"));
+    Serial.println(F("      if wired, check pull-ups on SDA1/SCL1 and 3.3 V supply)."));
+  } else if (found1 == 1 && (last1 == kBNO085A || last1 == kBNO085B)) {
+    Serial.printf("PASS  Wire1: 0x%02X alone (BNO085).\n", last1);
+  } else if (found1 == 1) {
+    Serial.printf("FAIL  Wire1: unexpected address 0x%02X (expect 0x4A or 0x4B).\n", last1);
+  } else {
+    Serial.printf("FAIL  Wire1: %u devices. Expect BNO085 alone.\n", found1);
   }
 
   Serial.println();

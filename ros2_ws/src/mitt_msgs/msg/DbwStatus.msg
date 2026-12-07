@@ -35,6 +35,9 @@ uint16 FAULT_ENCODER=1        # angle sensor NAK / out of range / magnet lost
 uint16 FAULT_SETPOINT_STALE=2 # no DbwCommand within 500 ms
 uint16 FAULT_AT_LIMIT=4       # steering at a mechanical stop
 uint16 FAULT_STALL=8          # encoder velocity ~0 under commanded effort
-uint16 FAULT_RC_LOSS=16       # SBUS frame timeout
+uint16 FAULT_RC_LOSS=16       # i-BUS frame timeout or invalid RC channel values
 uint16 FAULT_OVER_CURRENT=32  # motor driver reported over-current
+uint16 FAULT_ESTOP_INPUT=64   # relay-coil supply sense is low
+uint16 FAULT_CALIBRATION=128  # profile incomplete or receiver failsafe unverified
+uint16 FAULT_CONTROL_TIMING=256 # control iteration missed its deadline
 uint16 faults
