@@ -1,0 +1,507 @@
+// Copyright 2026 MITT / MRider Team 3
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// Interactive vehicle calibration wizard for MRider Teensy 4.1.
+// Guides the operator step by step through:
+//   1. Sensor health check (AS5600 Wire, BNO085 Wire1, SENSE, QuadEncoder, i-BUS)
+//   2. Steering AS5600 center / left / right sweep (no-wrap check + radiansPerCount)
+//   3. Drive encoder rollout (encoderReverse + metersPerTick)
+//   4. RC i-BUS & TX-OFF failsafe verification (receiverFailsafeVerified)
+//   5. Optional wheels-off polarity & open-loop effort probe (explicit ARM required)
+//   6. Printing a ready-to-paste VehicleConfig C++ snippet for firmware/vehicle/src/vehicle_config.hpp
+//
+// Pin assignment follows docs/build/04-firmware.md verbatim.
+
+#include "cal_math.hpp"
+
+#include <Arduino.h>
+#include <QuadEncoder.h>
+#include <Servo.h>
+#include <Wire.h>
+
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+
+namespace {
+
+constexpr int kPinPwmSteer = 2;
+constexpr int kPinPwmDrive = 3;
+constexpr int kPinSense = 20;
+constexpr int kPinRelay = 21;
+constexpr int kNeutralUs = 1500;
+constexpr int kProbeDeltaUs = 120;
+constexpr uint32_t kI2cHz = 100000;
+constexpr uint8_t kAs5600Addr = 0x36;
+constexpr uint32_t kIbusBaud = 115200;
+constexpr uint32_t kIbusTimeoutUs = 100000;
+
+QuadEncoder enc(1, 0, 1, 0);
+Servo steerServo;
+Servo driveServo;
+
+struct IbusReader {
+  uint8_t frame[32]{};
+  unsigned used = 0;
+  uint32_t lastByteUs = 0;
+  uint32_t lastValidUs = 0;
+  uint16_t ch[6]{};
+  bool valid = false;
+
+  void poll() {
+    while (Serial3.available()) {
+      const uint32_t now = micros();
+      const uint8_t b = static_cast<uint8_t>(Serial3.read());
+      if (used && now - lastByteUs > 10000) used = 0;
+      lastByteUs = now;
+      if (used == 0 && b != 0x20) continue;
+      if (used == 1 && b != 0x40) {
+        used = (b == 0x20) ? 1 : 0;
+        continue;
+      }
+      frame[used++] = b;
+      if (used != sizeof(frame)) continue;
+      used = 0;
+      uint16_t csum = 0xFFFF;
+      for (unsigned i = 0; i < 30; ++i) csum -= frame[i];
+      const uint16_t got = static_cast<uint16_t>(frame[30]) |
+                           (static_cast<uint16_t>(frame[31]) << 8);
+      if (csum != got) continue;
+      for (unsigned i = 0; i < 6; ++i) {
+        ch[i] = static_cast<uint16_t>(frame[2 + i * 2]) |
+                (static_cast<uint16_t>(frame[3 + i * 2]) << 8);
+      }
+      lastValidUs = now;
+      valid = true;
+    }
+  }
+
+  bool fresh() const {
+    return valid && (micros() - lastValidUs < kIbusTimeoutUs);
+  }
+};
+
+IbusReader ibus;
+
+struct CalibrationState {
+  int vehicleNumber = 3;
+  mitt_cal::SteeringCalResult steering{};
+  mitt_cal::RolloutCalResult rollout{};
+  bool failsafeVerified = false;
+  int steeringPolarity = 0;
+  int drivePolarity = 0;
+  float effortUsPerMps = 0.0f;
+};
+
+CalibrationState cal;
+
+void safeStop() {
+  digitalWriteFast(kPinRelay, LOW);
+  steerServo.writeMicroseconds(kNeutralUs);
+  driveServo.writeMicroseconds(kNeutralUs);
+}
+
+bool readAs5600(uint16_t & rawAngle, uint8_t & status, uint8_t & agc) {
+  Wire.beginTransmission(kAs5600Addr);
+  Wire.write(0x0B);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(kAs5600Addr, static_cast<uint8_t>(1)) != 1) return false;
+  status = Wire.read();
+
+  Wire.beginTransmission(kAs5600Addr);
+  Wire.write(0x0C);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(kAs5600Addr, static_cast<uint8_t>(2)) != 2) return false;
+  const uint8_t hi = Wire.read();
+  const uint8_t lo = Wire.read();
+  rawAngle = (static_cast<uint16_t>(hi & 0x0F) << 8) | lo;
+
+  Wire.beginTransmission(kAs5600Addr);
+  Wire.write(0x1A);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(kAs5600Addr, static_cast<uint8_t>(1)) != 1) return false;
+  agc = Wire.read();
+  return (status & 0x38) == 0x20;
+}
+
+bool probeI2c(TwoWire & bus, uint8_t addr) {
+  bus.beginTransmission(addr);
+  return bus.endTransmission() == 0;
+}
+
+size_t readLine(char * buf, size_t cap) {
+  size_t len = 0;
+  while (true) {
+    ibus.poll();
+    if (!Serial.available()) {
+      delay(5);
+      continue;
+    }
+    const char c = static_cast<char>(Serial.read());
+    if (c == '\r') continue;
+    if (c == '\n') {
+      buf[len] = '\0';
+      return len;
+    }
+    if (len + 1 < cap) buf[len++] = c;
+  }
+}
+
+float promptFloat(const char * label, float fallback) {
+  Serial.printf("%s [default %.2f]: ", label, fallback);
+  char line[32];
+  const size_t n = readLine(line, sizeof(line));
+  if (n == 0) {
+    Serial.printf("%.2f\n", fallback);
+    return fallback;
+  }
+  char * end = nullptr;
+  const float val = std::strtof(line, &end);
+  if (end == line || !std::isfinite(val)) {
+    Serial.printf("Invalid input, using default %.2f\n", fallback);
+    return fallback;
+  }
+  Serial.printf("%.4f\n", val);
+  return val;
+}
+
+void waitEnter(const char * prompt) {
+  Serial.println(prompt);
+  char line[16];
+  readLine(line, sizeof(line));
+}
+
+void printMenu() {
+  Serial.println(F("============================================================"));
+  Serial.printf("MRider Calibration Wizard (vehicle %d)  [Relay=OFF, PWM=1500]\n", cal.vehicleNumber);
+  Serial.println(F("  1 : Sensor health check (AS5600, BNO085, SENSE, Enc, i-BUS)"));
+  Serial.println(F("  2 : Steering AS5600 calibration (center / left / right)"));
+  Serial.println(F("  3 : Drive encoder rollout (encoderReverse + metersPerTick)"));
+  Serial.println(F("  4 : RC i-BUS & TX-OFF failsafe verification"));
+  Serial.println(F("  5 : Actuator polarity & effort probe (WHEELS OFF ONLY)"));
+  Serial.println(F("  p : Print ready-to-paste VehicleConfig for vehicle_config.hpp"));
+  Serial.println(F("  v : Set vehicle number (1, 2, 3, or 88)"));
+  Serial.println(F("  h : Show this menu"));
+  Serial.println(F("============================================================"));
+}
+
+void step1HealthCheck() {
+  safeStop();
+  Serial.println(F("\n--- [Step 1] Sensor Health Check ---"));
+
+  uint16_t raw = 0;
+  uint8_t status = 0, agc = 0;
+  const bool asPresent = probeI2c(Wire, kAs5600Addr);
+  if (!asPresent) {
+    Serial.println(F("AS5600 (Wire 18/19):  FAIL (no ACK at 0x36)"));
+  } else {
+    const bool magOk = readAs5600(raw, status, agc);
+    Serial.printf("AS5600 (Wire 18/19):  %s raw=%u status=0x%02X agc=%u\n",
+                  magOk ? "PASS" : "WARN(magnet)", raw, status, agc);
+  }
+
+  const bool bno4a = probeI2c(Wire1, 0x4A);
+  const bool bno4b = probeI2c(Wire1, 0x4B);
+  if (bno4a || bno4b) {
+    Serial.printf("BNO085 (Wire1 17/16): PASS (addr=0x%02X)\n", bno4a ? 0x4A : 0x4B);
+  } else {
+    Serial.println(F("BNO085 (Wire1 17/16): INFO (not detected at 0x4A/0x4B)"));
+  }
+
+  const bool sense = digitalReadFast(kPinSense);
+  Serial.printf("E-stop SENSE (pin20): %s\n", sense ? "HIGH (authority power live)" : "LOW (E-stop pressed or coil power off)");
+  Serial.printf("Drive Enc (pins 0/1): raw_ticks=%ld\n", static_cast<long>(enc.read()));
+
+  const uint32_t t0 = millis();
+  while (millis() - t0 < 200) ibus.poll();
+  if (ibus.fresh()) {
+    Serial.printf("i-BUS (Serial3 p15):  PASS CH1=%u CH2=%u CH5=%u CH6=%u\n",
+                  ibus.ch[0], ibus.ch[1], ibus.ch[4], ibus.ch[5]);
+  } else {
+    Serial.println(F("i-BUS (Serial3 p15):  TIMEOUT (no valid frames in 200 ms)"));
+  }
+  Serial.println();
+}
+
+void step2SteeringCal() {
+  safeStop();
+  Serial.println(F("\n--- [Step 2] Steering AS5600 Calibration (Motors OFF) ---"));
+  const float leftDeg = promptFloat("Measured max LEFT road-wheel angle (deg)", 20.0f);
+  const float rightDeg = promptFloat("Measured max RIGHT road-wheel angle (deg)", 20.0f);
+
+  uint16_t centerRaw = 0, leftRaw = 0, rightRaw = 0;
+  uint8_t status = 0, agc = 0;
+
+  waitEnter("Place front wheels STRAIGHT (center) and press Enter...");
+  if (!readAs5600(centerRaw, status, agc)) {
+    Serial.printf("FAIL: AS5600 magnet/read invalid (status=0x%02X)\n", status);
+    return;
+  }
+  Serial.printf("  captured centerCount = %u (agc=%u)\n", centerRaw, agc);
+
+  waitEnter("Turn front wheels to FULL LEFT lock and press Enter...");
+  if (!readAs5600(leftRaw, status, agc)) {
+    Serial.printf("FAIL: AS5600 magnet/read invalid (status=0x%02X)\n", status);
+    return;
+  }
+  Serial.printf("  captured leftRaw     = %u (agc=%u)\n", leftRaw, agc);
+
+  waitEnter("Turn front wheels to FULL RIGHT lock and press Enter...");
+  if (!readAs5600(rightRaw, status, agc)) {
+    Serial.printf("FAIL: AS5600 magnet/read invalid (status=0x%02X)\n", status);
+    return;
+  }
+  Serial.printf("  captured rightRaw    = %u (agc=%u)\n", rightRaw, agc);
+
+  cal.steering = mitt_cal::computeSteeringCal(leftRaw, centerRaw, rightRaw, leftDeg, rightDeg);
+  if (!cal.steering.ok) {
+    Serial.printf("FAIL: %s\n\n", cal.steering.error);
+    return;
+  }
+  Serial.printf("PASS: lowCount=%u centerCount=%u highCount=%u radiansPerCount=%.6f\n\n",
+                cal.steering.lowCount, cal.steering.centerCount,
+                cal.steering.highCount, cal.steering.radiansPerCount);
+}
+
+void step3DriveRollout() {
+  safeStop();
+  Serial.println(F("\n--- [Step 3] Drive Encoder Rollout (Motors OFF) ---"));
+  const float distM = promptFloat("Rollout straight-line distance (m)", 5.0f);
+
+  waitEnter("Mark starting line on the floor and press Enter to zero ticks...");
+  const int32_t startTicks = enc.read();
+  Serial.printf("  start raw ticks = %ld\n", static_cast<long>(startTicks));
+
+  waitEnter("Roll the vehicle STRAIGHT FORWARD by the exact distance, then press Enter...");
+  const int32_t endTicks = enc.read();
+  const int32_t delta = endTicks - startTicks;
+  Serial.printf("  end raw ticks = %ld (delta = %ld)\n",
+                static_cast<long>(endTicks), static_cast<long>(delta));
+
+  cal.rollout = mitt_cal::computeRolloutCal(delta, distM);
+  if (!cal.rollout.ok) {
+    Serial.printf("FAIL: %s\n\n", cal.rollout.error);
+    return;
+  }
+  Serial.printf("PASS: encoderReverse=%s metersPerTick=%.6f (%.2f ticks/m)\n\n",
+                cal.rollout.encoderReverse ? "true" : "false",
+                cal.rollout.metersPerTick,
+                1.0f / cal.rollout.metersPerTick);
+}
+
+void step4FailsafeCheck() {
+  safeStop();
+  Serial.println(F("\n--- [Step 4] RC i-BUS & TX-OFF Failsafe Check ---"));
+  waitEnter("Turn RC transmitter ON (CH5=Teensy, CH6=KILL, sticks centered), then press Enter...");
+
+  const uint32_t t0 = millis();
+  while (millis() - t0 < 300) ibus.poll();
+  if (!ibus.fresh()) {
+    Serial.println(F("FAIL: No i-BUS signal with transmitter ON. Check Serial3 pin 15 and binding.\n"));
+    return;
+  }
+  Serial.printf("  TX ON:  CH1=%u CH2=%u CH5=%u CH6=%u\n",
+                ibus.ch[0], ibus.ch[1], ibus.ch[4], ibus.ch[5]);
+
+  waitEnter("Now turn RC transmitter OFF, wait 2 seconds, then press Enter...");
+  const uint32_t t1 = millis();
+  while (millis() - t1 < 500) ibus.poll();
+
+  const bool timedOut = !ibus.fresh();
+  const auto res = mitt_cal::evaluateReceiverFailsafe(
+      timedOut, ibus.ch[0], ibus.ch[1], ibus.ch[5]);
+  if (timedOut) {
+    Serial.println(F("  TX OFF: i-BUS frames stopped (timeout > 100 ms)"));
+  } else {
+    Serial.printf("  TX OFF: CH1=%u CH2=%u CH5=%u CH6=%u\n",
+                  ibus.ch[0], ibus.ch[1], ibus.ch[4], ibus.ch[5]);
+  }
+  Serial.println(res.reason);
+  cal.failsafeVerified = res.ok;
+  Serial.println();
+}
+
+void step5ActuatorProbe() {
+  safeStop();
+  Serial.println(F("\n--- [Step 5] Actuator Polarity & Effort Probe (WHEELS OFF ONLY) ---"));
+  if (!cal.steering.ok || !cal.rollout.ok) {
+    Serial.println(F("Complete Steps 2 and 3 first so angle and wheel scale are known.\n"));
+    return;
+  }
+  if (!digitalReadFast(kPinSense)) {
+    Serial.println(F("BLOCKED: E-stop SENSE (pin 20) is LOW. Release E-stop with wheels off the ground.\n"));
+    return;
+  }
+
+  Serial.print(F("CONFIRM wheels are OFF the ground and CH5=Teensy. Type ARM to run gentle pulse: "));
+  char line[16];
+  readLine(line, sizeof(line));
+  if (std::strcmp(line, "ARM") != 0) {
+    Serial.println(F("Cancelled.\n"));
+    return;
+  }
+
+  // Energize relay at neutral and hold briefly so MDDS30 sees 1500 us.
+  steerServo.writeMicroseconds(kNeutralUs);
+  driveServo.writeMicroseconds(kNeutralUs);
+  digitalWriteFast(kPinRelay, HIGH);
+  delay(250);
+
+  // 5a: Steering polarity probe (+120 us for 350 ms).
+  uint16_t raw0 = 0, raw1 = 0;
+  uint8_t st = 0, agc = 0;
+  const bool ok0 = readAs5600(raw0, st, agc);
+  steerServo.writeMicroseconds(kNeutralUs + kProbeDeltaUs);
+  delay(350);
+  steerServo.writeMicroseconds(kNeutralUs);
+  delay(100);
+  const bool ok1 = readAs5600(raw1, st, agc);
+
+  if (ok0 && ok1) {
+    const int32_t dRaw = static_cast<int32_t>(raw1) - static_cast<int32_t>(raw0);
+    cal.steeringPolarity = mitt_cal::computeSteeringPolarity(dRaw, cal.steering.radiansPerCount);
+    Serial.printf("  Steering probe (+%d us): raw %u -> %u (delta=%ld) => polarity=%d\n",
+                  kProbeDeltaUs, raw0, raw1, static_cast<long>(dRaw), cal.steeringPolarity);
+  } else {
+    Serial.println(F("  Steering probe: AS5600 read failed"));
+  }
+
+  // 5b: Drive polarity & open-loop effort probe (+120 us for 600 ms).
+  const int32_t tStart = enc.read();
+  const uint32_t usStart = micros();
+  driveServo.writeMicroseconds(kNeutralUs + kProbeDeltaUs);
+  delay(600);
+  const int32_t tEnd = enc.read();
+  const uint32_t usElapsed = micros() - usStart;
+  safeStop();
+
+  const int32_t rawDelta = tEnd - tStart;
+  const int32_t fwdSignedDelta = cal.rollout.encoderReverse ? -rawDelta : rawDelta;
+  cal.drivePolarity = mitt_cal::computeDrivePolarity(fwdSignedDelta);
+  const float speedMps =
+      static_cast<float>(fwdSignedDelta) * cal.rollout.metersPerTick * (1e6f / usElapsed);
+  cal.effortUsPerMps = mitt_cal::computeEffortUsPerMps(kProbeDeltaUs, speedMps);
+  Serial.printf("  Drive probe    (+%d us): fwdTicks=%ld speed=%.3f m/s => polarity=%d effortUsPerMps=%.1f\n\n",
+                kProbeDeltaUs, static_cast<long>(fwdSignedDelta), speedMps,
+                cal.drivePolarity, cal.effortUsPerMps);
+}
+
+void printVehicleConfigSnippet() {
+  Serial.println(F("\n// ===== Paste into firmware/vehicle/src/vehicle_config.hpp ====="));
+  Serial.printf("constexpr VehicleConfig vehicle%d = []() {\n", cal.vehicleNumber);
+  Serial.println(F("    VehicleConfig cfg{};"));
+
+  if (cal.steering.ok) {
+    Serial.printf("    cfg.steering.lowCount = %u;\n", cal.steering.lowCount);
+    Serial.printf("    cfg.steering.centerCount = %u;\n", cal.steering.centerCount);
+    Serial.printf("    cfg.steering.highCount = %u;\n", cal.steering.highCount);
+    Serial.printf("    cfg.steering.radiansPerCount = %.6ff;\n", cal.steering.radiansPerCount);
+  } else {
+    Serial.println(F("    // TODO: run Step 2 (Steering AS5600 calibration)"));
+  }
+
+  Serial.println(F("    // Starter PID gains — tune on Stage 1 bench (P first, then D, then small I):"));
+  Serial.println(F("    cfg.steering.kp = 350.0f;"));
+  Serial.println(F("    cfg.steering.ki = 0.0f;"));
+  Serial.println(F("    cfg.steering.kd = 15.0f;"));
+  Serial.println(F("    cfg.steering.maxEffortUs = 180;"));
+  Serial.printf("    cfg.steering.polarity = %d; // %s\n",
+                cal.steeringPolarity,
+                cal.steeringPolarity ? "measured in Step 5" : "TODO: run Step 5 (+1 or -1)");
+
+  if (cal.rollout.ok) {
+    Serial.printf("    cfg.drive.metersPerTick = %.6ff;\n", cal.rollout.metersPerTick);
+    Serial.printf("    cfg.drive.encoderReverse = %s;\n",
+                  cal.rollout.encoderReverse ? "true" : "false");
+  } else {
+    Serial.println(F("    // TODO: run Step 3 (Drive encoder rollout)"));
+  }
+
+  Serial.println(F("    cfg.drive.speedLimitMps = 0.60f; // walking-pace starter cap (<= 1.0)"));
+  Serial.printf("    cfg.drive.effortUsPerMps = %.1ff; // %s\n",
+                cal.effortUsPerMps > 0.0f ? cal.effortUsPerMps : 200.0f,
+                cal.effortUsPerMps > 0.0f ? "initial estimate from Step 5 (verify on ground)"
+                                          : "starter value (run Step 5 or kbd_drive)");
+  Serial.println(F("    cfg.drive.slewUsPerSecond = 400.0f;"));
+  Serial.println(F("    cfg.drive.maxEffortUs = 180;"));
+  Serial.printf("    cfg.drive.polarity = %d; // %s\n",
+                cal.drivePolarity,
+                cal.drivePolarity ? "measured in Step 5" : "TODO: run Step 5 (+1 or -1)");
+
+  Serial.printf("    cfg.receiverFailsafeVerified = %s; // %s\n",
+                cal.failsafeVerified ? "true" : "false",
+                cal.failsafeVerified ? "verified in Step 4" : "TODO: pass Step 4");
+  Serial.println(F("    return cfg;"));
+  Serial.println(F("}();"));
+  Serial.println(F("// ==============================================================\n"));
+}
+
+void setVehicleNumber() {
+  Serial.print(F("Enter vehicle number (1, 2, 3, or 88): "));
+  char line[16];
+  readLine(line, sizeof(line));
+  const int v = std::atoi(line);
+  if (v == 1 || v == 2 || v == 3 || v == 88) {
+    cal.vehicleNumber = v;
+    Serial.printf("Selected vehicle %d (ROS domain %d)\n\n", v, 10 + v);
+  } else {
+    Serial.println(F("Invalid vehicle number.\n"));
+  }
+}
+
+}  // namespace
+
+void setup() {
+  digitalWriteFast(kPinRelay, LOW);
+  pinMode(kPinRelay, OUTPUT);
+  pinMode(kPinSense, INPUT_PULLDOWN);
+
+  steerServo.attach(kPinPwmSteer);
+  driveServo.attach(kPinPwmDrive);
+  safeStop();
+
+  Wire.begin();
+  Wire.setClock(kI2cHz);
+  Wire1.begin();
+  Wire1.setClock(kI2cHz);
+  Serial3.begin(kIbusBaud);
+
+  enc.setInitConfig();
+  enc.init();
+
+  Serial.begin(115200);
+  const uint32_t t0 = millis();
+  while (!Serial && (millis() - t0) < 4000) {
+  }
+  printMenu();
+}
+
+void loop() {
+  ibus.poll();
+  if (!Serial.available()) return;
+  char line[16];
+  const size_t n = readLine(line, sizeof(line));
+  if (n == 0) return;
+
+  switch (line[0]) {
+    case '1': step1HealthCheck(); break;
+    case '2': step2SteeringCal(); break;
+    case '3': step3DriveRollout(); break;
+    case '4': step4FailsafeCheck(); break;
+    case '5': step5ActuatorProbe(); break;
+    case 'p': case 'P': printVehicleConfigSnippet(); break;
+    case 'v': case 'V': setVehicleNumber(); break;
+    case 'h': case 'H': default: printMenu(); break;
+  }
+}

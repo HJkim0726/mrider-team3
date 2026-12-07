@@ -11,6 +11,7 @@ constexpr uint32_t powerHoldUs = 1000000;
 constexpr uint32_t centerTimeoutUs = 700000;
 constexpr uint32_t stallTimeoutUs = 300000;
 constexpr uint32_t speedWindowUs = 80000;
+constexpr uint32_t speedZeroTimeoutUs = 400000;
 constexpr uint32_t reversalDwellUs = 200000;
 constexpr float centerTolerance = 0.01745f;
 constexpr float stallMovement = 0.00873f;
@@ -100,9 +101,21 @@ void Controller::measureSpeed(uint32_t nowUs, int32_t driveTicks) {
     }
     const uint32_t elapsed = nowUs - speedSampleUs;
     if (elapsed < speedWindowUs) return;
-    speed = tickDelta(driveTicks, previousTicks) * config.drive.metersPerTick * (1e6f / elapsed);
-    speedSampleUs = nowUs;
-    previousTicks = driveTicks;
+    const int32_t delta = tickDelta(driveTicks, previousTicks);
+    if (delta != 0) {
+        speed = delta * config.drive.metersPerTick * (1e6f / elapsed);
+        speedSampleUs = nowUs;
+        previousTicks = driveTicks;
+        return;
+    }
+    if (elapsed >= speedZeroTimeoutUs) {
+        speed = 0;
+        speedSampleUs = nowUs;
+        return;
+    }
+    // Cap reported speed by the 1-tick upper bound while waiting for the next low-speed tick.
+    const float maxSpeed = std::abs(config.drive.metersPerTick) * (1e6f / elapsed);
+    speed = clamp(speed, maxSpeed);
 }
 
 float Controller::steeringEffort(float target, float angle, float rate, float dt) {

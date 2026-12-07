@@ -110,6 +110,7 @@ The three sensor sketches cover steps 3–5 of the five-step bench order in
 | 4 | `as5600_check` | air gap set by AGC, and **no wrap** over the full mechanical travel |
 | 5 | `quad_count` | counts rise one way and fall the other — the first proof of the half-pitch offset |
 | RC | `ibus_check` | `Serial3` (pin 15) i-BUS frames, CH5 MUX / CH6 mode thresholds and TX-off failsafe |
+| Cal | `calibrate_vehicle` | guided AS5600 sweep, rollout (`encoderReverse` + `metersPerTick`), TX-off failsafe, optional polarity probe and ready-to-paste `VehicleConfig` snippet |
 
 ## Running one
 

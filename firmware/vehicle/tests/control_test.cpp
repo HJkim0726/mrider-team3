@@ -238,6 +238,27 @@ void counterRollover() {
     const auto out = rig.step(75000);
     assert(std::abs(out.feedback.wheelSpeedMps - 0.0625f) < 0.00001f);
 }
+
+void lowSpeedTickIntervalAndZeroDecay() {
+    auto config = testConfig();
+    config.drive.metersPerTick = 0.017f; // 36 cnt/rev on 0.0975 m wheel
+    Rig rig(config);
+    assert(rig.arm().actuation.relayEnabled);
+
+    // 1 tick every 115 ms -> ~0.1478 m/s (slower than 80 ms window, must not drop to 0)
+    for (int cycle = 0; cycle < 3; ++cycle) {
+        for (int i = 0; i < 22; ++i) rig.step(5000); // 110 ms elapsed without tick
+        rig.input.board.driveTicks += 1;
+        const auto out = rig.step(5000); // 115 ms total since previous tick
+        const float expected = 0.017f / 0.115f;
+        assert(std::abs(out.feedback.wheelSpeedMps - expected) < 0.01f);
+    }
+
+    // Wheel stops: decays smoothly and reaches exact 0.0 by 400 ms.
+    ControlResult stopped{};
+    for (int i = 0; i < 85; ++i) stopped = rig.step(5000);
+    assert(stopped.feedback.wheelSpeedMps == 0.0f);
+}
 } // namespace
 
 int main() {
@@ -250,4 +271,5 @@ int main() {
     rejectsImpossibleSteeringScale();
     finiteGainsKeepSteeringEffortBounded();
     counterRollover();
+    lowSpeedTickIntervalAndZeroDecay();
 }

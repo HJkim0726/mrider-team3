@@ -60,13 +60,18 @@ jobs:
           python -m venv ~/.platformio/penv
           ~/.platformio/penv/bin/pip install --quiet platformio==6.1.19 cmake==3.30.9
           echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
-      - name: test vehicle control on host
-        working-directory: firmware/vehicle
+      - name: test vehicle control and calibration math on host
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined \
             -fno-sanitize-recover=undefined \
-            -I src src/control.cpp tests/control_test.cpp -o "$RUNNER_TEMP/mitt-control"
+            -I firmware/vehicle/src firmware/vehicle/src/control.cpp \
+            firmware/vehicle/tests/control_test.cpp -o "$RUNNER_TEMP/mitt-control"
           "$RUNNER_TEMP/mitt-control"
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined \
+            -fno-sanitize-recover=undefined \
+            -I firmware/bench/src firmware/bench/tests/cal_math_test.cpp \
+            -o "$RUNNER_TEMP/mitt-cal"
+          "$RUNNER_TEMP/mitt-cal"
       - name: build every bench environment
         working-directory: firmware/bench
         run: pio run
