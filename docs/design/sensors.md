@@ -208,8 +208,8 @@ Teensy over I²C**. The firmware publishes `sensor_msgs/Imu` on `/imu/data` over
 >   the IMU; now both inputs go at once. The vehicle is in `ESTOP` in that case anyway
 >   ([failsafe row 2](safety.md#2-failsafe-matrix)), so nothing is driving on a blind estimate —
 >   but the estimate does not survive the dropout.
-> - **It is firmware that does not exist yet**, added to Track E's list, on the MCU that also
->   holds the safety supervisor. The rule that keeps that acceptable is in
+> - The vehicle firmware handles the IMU in the foreground and gives the steering loop its own
+>   timer. The integration rule is in
 >   [build step 4](../build/04-firmware.md#bring-up-the-imu): an IMU read may never delay the
 >   steering loop, and is covered by [FMEA row 13](safety.md#7-fmea-lightweight).
 > - **The IMU has to sit within an I²C cable of the Teensy** — a few tens of centimetres. It can

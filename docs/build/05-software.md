@@ -51,17 +51,31 @@ source /opt/ros/humble/setup.bash
 sudo apt install -y \
   ros-humble-ackermann-steering-controller \
   ros-humble-joint-state-broadcaster \
+  ros-humble-controller-manager \
+  ros-humble-ros2controlcli \
   ros-humble-robot-localization \
   ros-humble-slam-toolbox \
   ros-humble-nav2-bringup \
+  ros-humble-nav2-smac-planner \
+  ros-humble-twist-mux \
+  ros-humble-teleop-twist-joy \
+  ros-humble-joy \
+  ros-humble-xacro \
+  ros-humble-robot-state-publisher \
   ros-humble-rplidar-ros \
-  ros-humble-gz-ros2-control \
-  ros-humble-ros-gz-sim
+  ros-humble-usb-cam
 
 # Record exactly what you got — this is the reproducibility claim
-apt list --installed 2>/dev/null | grep -E "ros-humble-(ackermann|gz-ros2|ros-gz|robot-local|slam|nav2|rplidar)" \
+apt list --installed 2>/dev/null | grep -E "ros-humble-(ackermann|ros-gz|robot-local|slam|nav2|twist-mux|rplidar|usb-cam)" \
   | tee ~/mrider_pinned_versions.txt
 ```
+
+This is the list in [Environment Setup §4](../course/environment.md#4-install-the-course-packages),
+plus the two sensor drivers `real.launch.py` starts. **Gazebo is not in it on purpose.** *Until
+2026-11-29 this block also installed `ros-humble-gz-ros2-control` and `ros-humble-ros-gz-sim`,
+which are the Fortress packages and conflict with the Harmonic pairing §5.3 settles on.* Install
+Gazebo Harmonic and build `gz_ros2_control` from source as
+[Environment Setup §5](../course/environment.md#5-install-gazebo-harmonic) describes.
 
 ## 5.3 Settle the Gazebo pairing — do this in week 1, not week 12
 
@@ -138,11 +152,31 @@ udevadm info -a -n /dev/ttyACM0 | grep -E "idVendor|idProduct|serial" | head
 SUBSYSTEM=="tty", ATTRS{idVendor}=="16c0", ATTRS{serial}=="XXXXXXXX", SYMLINK+="mitt_dbw"
 # LiDAR — fill in from udevadm
 SUBSYSTEM=="tty", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="XXXX", SYMLINK+="mitt_lidar"
+# Front camera (32e6:9221 "Web Camera") — index 0 is the capture node; index 1 is metadata only
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="32e6", ATTRS{idProduct}=="9221", ATTR{index}=="0", SYMLINK+="mitt_camera", RUN+="/usr/bin/v4l2-ctl -d $devnode -c exposure_dynamic_framerate=0 -c power_line_frequency=2"
 ```
 
 ```bash
 sudo udevadm control --reload-rules && sudo udevadm trigger
-ls -l /dev/mitt_dbw /dev/mitt_lidar
+ls -l /dev/mitt_dbw /dev/mitt_lidar /dev/mitt_camera
+```
+
+The camera gets a name for the same reason, plus one more: a laptop with a built-in webcam
+already owns `/dev/video0`, so the external camera lands on `/dev/video2` and a launch that
+defaults to `video0` streams the *webcam* without any error. Check yours with
+`udevadm info -q property -n /dev/videoN | grep -E 'ID_VENDOR_ID|ID_MODEL_ID'`.
+
+The `RUN+=` sets two controls that do not survive a replug, and `usb_cam` sets neither:
+
+- **`exposure_dynamic_framerate=0`.** With it on, the camera lengthens exposure indoors by
+  dropping frames: measured **20.0 fps** at 1280×720 MJPG under the lab's fluorescent lights,
+  **29.96 fps** with it off (2026-12-02, `v4l2-ctl --stream-mmap`). The 10 fps it costs is
+  not a ROS problem, and `ros2 topic hz` cannot tell you that.
+- **`power_line_frequency=2` (60 Hz).** Korea's mains; the camera ships set to 50 Hz, which
+  beats against fluorescent lighting as rolling bands.
+
+```bash
+v4l2-ctl -d /dev/mitt_camera -C exposure_dynamic_framerate,power_line_frequency  # expect 0, 2
 ```
 
 > [!CAUTION]

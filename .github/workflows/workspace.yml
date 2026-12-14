@@ -41,11 +41,6 @@ permissions:
   contents: read
 
 jobs:
-  # The bench sketches were written on 2026-11-07, syntax-checked against stub
-  # headers with g++, and never compiled for the actual part - which the
-  # firmware README said out loud and nothing did anything about. A procedure
-  # that tells thirteen students to flash something should know the something
-  # builds. Minutes, and it needs no hardware.
   firmware:
     runs-on: ubuntu-latest
     steps:
@@ -56,13 +51,34 @@ jobs:
       - name: cache the pinned teensy platform
         uses: actions/cache@v4
         with:
-          path: ~/.platformio
-          key: pio-${{ hashFiles('firmware/bench/platformio.ini') }}
-      - name: install platformio
-        run: pip install --quiet platformio
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+          key: pio-${{ hashFiles('firmware/*/platformio.ini') }}
+      - name: install PlatformIO
+        run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install --quiet platformio==6.1.19 cmake==3.30.9
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+      - name: test vehicle control and calibration math on host
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined \
+            -fno-sanitize-recover=undefined \
+            -I firmware/vehicle/src firmware/vehicle/src/control.cpp \
+            firmware/vehicle/tests/control_test.cpp -o "$RUNNER_TEMP/mitt-control"
+          "$RUNNER_TEMP/mitt-control"
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined \
+            -fno-sanitize-recover=undefined \
+            -I firmware/bench/src firmware/bench/tests/cal_math_test.cpp \
+            -o "$RUNNER_TEMP/mitt-cal"
+          "$RUNNER_TEMP/mitt-cal"
+          python3 scripts/test_apply_vehicle_calibration.py
       - name: build every bench environment
         working-directory: firmware/bench
         run: pio run
+      - name: build vehicle firmware and generate Humble message support
+        working-directory: firmware/vehicle
+        run: pio run -e vehicle3
 
   # Seconds, no ROS, runs on every touch of the workspace. Catches the
   # empty-directory class on its own.
@@ -180,7 +196,7 @@ jobs:
             > /tmp/mitt.urdf
           grep -q 'name="base_link"' /tmp/mitt.urdf
           # ... and for each vehicle, whose measured overlay is laid over it.
-          for v in 1 2 3; do
+          for v in 1 2 3 88; do
             xacro "$(ros2 pkg prefix mitt_description)/share/mitt_description/urdf/mitt.urdf.xacro" \
               vehicle:=$v > /tmp/mitt_v$v.urdf
             grep -q 'name="base_link"' /tmp/mitt_v$v.urdf
@@ -197,6 +213,7 @@ jobs:
           set -euo pipefail
           cd ros2_ws
           set +u; source setup_env.sh; set -u
-          colcon test --packages-select mitt_description \
+          colcon test --packages-select mitt_description mitt_hardware \
             --ctest-args -R '^functional_' --event-handlers console_direct+
           colcon test-result --test-result-base build/mitt_description --verbose
+          colcon test-result --test-result-base build/mitt_hardware --verbose

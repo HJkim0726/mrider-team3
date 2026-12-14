@@ -151,6 +151,10 @@ which is what made latency and dropout faults nearly impossible to localize.
 
 ## 4.2 Toolchain setup
 
+In the repository, `firmware/README.md` gives the PlatformIO build, flash and host test commands
+for `firmware/vehicle/`. The vehicle profiles ship with actuation disabled until measured
+calibration and receiver failsafe verification are added.
+
 ```bash
 # PlatformIO (firmware)
 pip install --user platformio
