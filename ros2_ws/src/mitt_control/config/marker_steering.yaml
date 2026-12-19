@@ -1,0 +1,35 @@
+# Laptop steering loop for vehicle 3 (scripts/marker_steering.py). Started by
+# real.launch.py for vehicle 3. Write every number with a decimal point: the
+# parameters are doubles and ROS rejects an int.
+#
+# Tune live:  ros2 param set /marker_steering kp 1.5
+# Then copy the values that worked back here.
+marker_steering:
+  ros__parameters:
+    base_frame: base_link
+    # Empty: the pose's frame (camera_color_optical_frame), which needs the
+    # RealSense driver's TF. camera_optical_link needs only the URDF.
+    camera_frame: ""
+    # Marker rotation per road-wheel rotation. 1.0: the marker turns with the wheel.
+    ratio: 1.0
+    center_file: ~/.ros/mitt_marker_steering_center.yaml
+
+    # Effort is -1..1 of the Teensy's steering.maxEffortUs (180 us on vehicle 3).
+    # kp 2.0: 10 deg of error asks for 0.35 (63 us). Untuned.
+    kp: 2.0
+    ki: 0.0
+    kd: 0.0
+    deadband: 0.0175           # rad (1 deg): inside this, no effort
+    rate_hz: 50.0
+
+    max_angle: 0.30            # rad (17.2 deg); measured locks are 20 left, 18 right
+    valid_angle: 0.50          # rad; a marker angle past this is a misdetection
+    measurement_timeout: 0.30  # s, image stamp to now
+    target_timeout: 0.50       # s; matches the Teensy's command timeout
+
+    # Effort of at least stall_min_effort that moves the angle less than
+    # stall_movement in stall_timeout: stop pushing that way for stall_hold.
+    stall_min_effort: 0.3
+    stall_movement: 0.035      # rad (2 deg), above the marker's angle noise
+    stall_timeout: 0.5         # s
+    stall_hold: 1.0            # s

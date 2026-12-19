@@ -268,6 +268,27 @@ def _bringup(context, *_args, **_kwargs):
             output="screen",
         ))
 
+    # -- Laptop steering loop (vehicle 3) ------------------------------------
+    # Below the hardware-plugin line, so the twin does not need it. Vehicle 3's
+    # firmware (steering.effortCommand) takes motor effort, not an angle, on
+    # /mitt/dbw/effort_command and publishes /mitt/dbw/teensy_status; this node
+    # closes the steering loop on the ArUco marker angle in between and gives
+    # mitt_hardware the /mitt/dbw/status it waits for. The D455 and the detector
+    # come from `ros2 launch mitt_perception aruco.launch.py`, started with the
+    # same ROS_LOCALHOST_ONLY as this launch. Not bringup/launch_aruco.sh: it
+    # forces ROS_LOCALHOST_ONLY=1, and processes with different values do not
+    # see each other (measured 2026-12-19, both directions).
+    marker = arg("marker_steering").lower()
+    if (vehicle == "3") if marker == "auto" else on("marker_steering"):
+        actions.append(Node(
+            package="mitt_control",
+            executable="marker_steering.py",
+            name="marker_steering",
+            parameters=[PathJoinSubstitution(
+                [ctrl_pkg, "config", "marker_steering.yaml"])],
+            output="screen",
+        ))
+
     # -- ros2_control: a controller_manager of our own -----------------------
     # In the twin this lives inside Gazebo. Here it is a process, loading
     # mitt_hardware/MittSystem from the URDF and THE SAME mitt_controllers.yaml
@@ -409,6 +430,11 @@ def generate_launch_description():
             "agent", default_value="true",
             description="Start the micro-ROS agent. false if you run it in "
                         "its own terminal to watch its log."),
+        DeclareLaunchArgument(
+            "marker_steering", default_value="auto",
+            description="Laptop steering loop on the ArUco marker angle "
+                        "(mitt_control marker_steering.py). auto = vehicle 3, "
+                        "whose firmware takes steering effort, not an angle."),
         DeclareLaunchArgument("dbw_port", default_value="/dev/mitt_dbw"),
         DeclareLaunchArgument("dbw_baud", default_value="115200"),
         DeclareLaunchArgument("lidar", default_value="true"),
