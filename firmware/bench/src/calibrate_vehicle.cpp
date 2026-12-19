@@ -78,10 +78,42 @@ struct IbusReader {
       const uint16_t got = static_cast<uint16_t>(frame[30]) |
                            (static_cast<uint16_t>(frame[31]) << 8);
       if (csum != got) continue;
+      uint16_t candidate[6]{};
+      bool plausible = true;
+
       for (unsigned i = 0; i < 6; ++i) {
-        ch[i] = static_cast<uint16_t>(frame[2 + i * 2]) |
-                (static_cast<uint16_t>(frame[3 + i * 2]) << 8);
+        candidate[i] =
+            static_cast<uint16_t>(frame[2 + i * 2]) |
+            (static_cast<uint16_t>(frame[3 + i * 2]) << 8);
+
+        if (candidate[i] < 900 || candidate[i] > 2100) {
+          plausible = false;
+        }
       }
+
+      if (!plausible) {
+        valid = false;
+        static uint32_t rejected = 0;
+        ++rejected;
+
+        if (rejected == 1 || rejected % 100 == 0) {
+          Serial.printf("INVALID FRAME #%lu HEX: ",
+                        (unsigned long)rejected);
+
+          for (unsigned i = 0; i < 32; ++i) {
+            Serial.printf("%02X ", (unsigned)frame[i]);
+          }
+
+          Serial.println();
+        }
+
+        continue;
+      }
+
+      for (unsigned i = 0; i < 6; ++i) {
+        ch[i] = candidate[i];
+      }
+
       lastValidUs = now;
       valid = true;
     }
