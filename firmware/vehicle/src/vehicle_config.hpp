@@ -19,6 +19,8 @@ constexpr VehicleConfig vehicle3 = []() {
     VehicleConfig cfg{};
     // Measured 2026-11-29 (firmware/bench/src/kbd_drive.cpp): forward drive decreases raw QDC count.
     cfg.drive.encoderReverse = true;
+    // Measured rollout: 5 m / 279 ticks, repeated twice.
+    cfg.drive.metersPerTick = 5.0f / 279.0f;
     return cfg;
 }();
 // END vehicle3
