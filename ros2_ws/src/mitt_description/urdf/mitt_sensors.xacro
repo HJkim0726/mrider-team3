@@ -294,35 +294,34 @@
       <child link="vehicle3_camera_front_link"/>
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
+
+    <!-- Vehicle 3 D455 3D-printed back plate (cad/d455_back_plate.stl, 115.8 x 20.8 x 14.5 mm) -->
+    <link name="vehicle3_camera_backplate_link">
+      <visual>
+        <origin xyz="-0.026 0 0" rpy="${pi/2} 0 ${-pi/2}"/>
+        <geometry>
+          <mesh filename="package://mitt_description/meshes/d455_back_plate.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="mount_white"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_camera_backplate_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="vehicle3_camera_backplate_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
   </xacro:if>
 
-  <!-- Vehicle 3 rear 2020 rail + 3D-printed arch mount + cast L-bracket + hinge (visual only) -->
+  <!-- Vehicle 3 rear 2020 rail + 3D-printed arch mount (STL) + cast L-bracket (visual only) -->
   <xacro:if value="${'$(arg vehicle)' == '3'}">
     <link name="vehicle3_rear_mount_link">
-      <!-- White 3D-printed arch mount + GoPro-style hinge -->
+      <!-- Exact 3D-printed rear arch mount (cad/rear_camera_arch_mount.stl, 158 x 27 x 141 mm).
+           2020 rail top (Z = 0.345 m) seats against STL Z = 24 mm -> STL origin at Z = 0.321 m. -->
       <visual>
-        <origin xyz="-0.120 0 0.357" rpy="0 0 0"/>
-        <geometry><box size="0.032 0.150 0.024"/></geometry>
-        <material name="mount_white"/>
-      </visual>
-      <visual>
-        <origin xyz="-0.120 0.063 0.416" rpy="0 0 0"/>
-        <geometry><box size="0.032 0.024 0.094"/></geometry>
-        <material name="mount_white"/>
-      </visual>
-      <visual>
-        <origin xyz="-0.120 -0.063 0.416" rpy="0 0 0"/>
-        <geometry><box size="0.032 0.024 0.094"/></geometry>
-        <material name="mount_white"/>
-      </visual>
-      <visual>
-        <origin xyz="-0.120 0 0.452" rpy="0 0 0"/>
-        <geometry><box size="0.032 0.150 0.022"/></geometry>
-        <material name="mount_white"/>
-      </visual>
-      <visual>
-        <origin xyz="-0.093 0 0.488" rpy="0 0 0"/>
-        <geometry><box size="0.020 0.022 0.020"/></geometry>
+        <origin xyz="-0.120 -0.079 0.321" rpy="0 0 ${pi/2}"/>
+        <geometry>
+          <mesh filename="package://mitt_description/meshes/rear_camera_arch_mount.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
         <material name="mount_white"/>
       </visual>
     </link>
