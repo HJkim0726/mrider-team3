@@ -24,6 +24,7 @@
 // Pin assignment follows docs/build/04-firmware.md verbatim.
 
 #include "cal_math.hpp"
+#include "steering_auto_cal.hpp"
 
 #include <Arduino.h>
 #include <QuadEncoder.h>
@@ -148,6 +149,54 @@ void safeStop() {
 
 // Diagnostic-only calibration request detector.
 // Never enables the relay or commands motor movement.
+// Dry-run only: synthetic samples, no actuator output.
+// Never copies simulated results into the vehicle calibration.
+void runAutoCalibrationDryRun() {
+  safeStop();
+
+  mitt_cal::SteeringAutoCal simulation;
+  simulation.start(20.0f, 20.0f);
+
+  Serial.println("AUTO CAL: DRY RUN START");
+
+  for (unsigned i = 0; i < 3; ++i) {
+    const uint16_t left = 3480 + i;
+    const uint16_t center = 3610 + i;
+    const uint16_t right = 3740 + i;
+
+    Serial.printf("AUTO CAL: cycle %u/3\n", i + 1);
+
+    simulation.capture(left, true);
+    Serial.printf("  SIM LEFT: %u\n", left);
+
+    simulation.capture(center, true);
+    Serial.printf("  SIM CENTER: %u\n", center);
+
+    simulation.capture(right, true);
+    Serial.printf("  SIM RIGHT: %u\n", right);
+
+    simulation.capture(center, true);
+    Serial.printf("  SIM RETURN CENTER: %u\n", center);
+  }
+
+  const auto & result = simulation.result();
+
+  if (result.ok) {
+    Serial.println("AUTO CAL: SIMULATION PASS");
+    Serial.printf(
+        "  low=%u center=%u high=%u rad/count=%.7f\n",
+        result.lowCount,
+        result.centerCount,
+        result.highCount,
+        result.radiansPerCount);
+  } else {
+    Serial.println("AUTO CAL: SIMULATION FAILED");
+  }
+
+  safeStop();
+  Serial.println("AUTO CAL: motors OFF; no calibration saved");
+}
+
 void pollCalibrationRequest() {
   enum class RequestState {
     WaitNeutral,
@@ -201,6 +250,7 @@ void pollCalibrationRequest() {
         safeStop();
         Serial.println("CAL: REQUEST DETECTED");
         Serial.println("CAL: diagnostic only; motors remain OFF");
+        runAutoCalibrationDryRun();
         state = RequestState::Ready;
       } else if (!left) {
         // Allow normal stick travel back toward center.
