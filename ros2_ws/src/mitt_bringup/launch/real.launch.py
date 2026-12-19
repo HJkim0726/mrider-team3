@@ -183,6 +183,8 @@ def _bringup(context, *_args, **_kwargs):
         needed.append(("rplidar_ros", "sudo apt install ros-humble-rplidar-ros"))
     if on("camera"):
         needed.append(("usb_cam", "sudo apt install ros-humble-usb-cam"))
+    if on("rviz"):
+        needed.append(("rviz2", "sudo apt install ros-humble-rviz2"))
     missing = set()
     for pkg, hint in needed:
         try:
@@ -217,13 +219,23 @@ def _bringup(context, *_args, **_kwargs):
     # vehicle_config.py). Nav2 is not started here; nav2.launch.py takes the
     # same vehicle:= and does the same for its footprint and planner radius.
     controllers_file = None
+    footprint_bounds = None
     if vehicle in [str(v) for v in VEHICLES]:
         try:
+            desc_share = get_package_share_directory("mitt_description")
             controllers_file = vehicle_config.controllers_for(
                 vehicle,
-                get_package_share_directory("mitt_description"),
+                desc_share,
                 os.path.join(get_package_share_directory("mitt_control"),
                              "config", "mitt_controllers.yaml"))
+            dims = {**vehicle_config._estimates(desc_share),
+                    **vehicle_config.load_overlay(desc_share, vehicle)}
+            fp_front, fp_rear, fp_half = vehicle_config._outline(dims)
+            margin = 0.03  # 3 cm clearance for bumpers, rear mount, and laptop
+            footprint_bounds = (
+                fp_rear - margin, fp_front + margin,
+                -(fp_half + margin), fp_half + margin,
+            )
         except (ValueError, PackageNotFoundError) as e:
             problems.append(str(e))
 
@@ -337,11 +349,24 @@ def _bringup(context, *_args, **_kwargs):
             remappings=[("scan", "/scan_raw")],
             output="screen",
         ))
+        scan_fix_params = {
+            "range_min": 0.15,
+            "range_max": 12.0,
+            "footprint_mask": on("footprint_mask"),
+            "footprint_frame": "base_link",
+        }
+        if footprint_bounds is not None:
+            scan_fix_params.update({
+                "footprint_min_x": footprint_bounds[0],
+                "footprint_max_x": footprint_bounds[1],
+                "footprint_min_y": footprint_bounds[2],
+                "footprint_max_y": footprint_bounds[3],
+            })
         actions.append(Node(
             package="mitt_bringup",
             executable="scan_range_fix.py",
             name="scan_range_fix",
-            parameters=[{"range_min": 0.15, "range_max": 12.0}],
+            parameters=[scan_fix_params],
             remappings=[("scan_raw", "/scan_raw"), ("scan", "/scan")],
             output="screen",
         ))
@@ -417,6 +442,24 @@ def _bringup(context, *_args, **_kwargs):
             )
         ),
     ]
+    if on("rviz"):
+        rviz_cfg = arg("rviz_config")
+        if not rviz_cfg:
+            # Resolve ros2_ws/resources/vehicle<N>.rviz relative to this launch file
+            candidate = os.path.normpath(os.path.join(
+                os.path.dirname(os.path.realpath(__file__)),
+                "..", "..", "..", "resources", f"vehicle{vehicle}.rviz"))
+            if os.path.isfile(candidate):
+                rviz_cfg = candidate
+        rviz_args = ["-d", rviz_cfg] if rviz_cfg else []
+        actions.append(Node(
+            package="rviz2",
+            executable="rviz2",
+            name="rviz2",
+            arguments=rviz_args,
+            output="screen",
+        ))
+
     return actions
 
 
@@ -439,6 +482,11 @@ def generate_launch_description():
         DeclareLaunchArgument("dbw_baud", default_value="115200"),
         DeclareLaunchArgument("lidar", default_value="true"),
         DeclareLaunchArgument("lidar_port", default_value="/dev/mitt_lidar"),
+        DeclareLaunchArgument(
+            "footprint_mask", default_value="true",
+            description="Mask LiDAR hits inside the vehicle footprint "
+                        "(base_link via TF) so rear mounts and laptop do not "
+                        "corrupt SLAM."),
         DeclareLaunchArgument("camera", default_value="true"),
         DeclareLaunchArgument(
             "camera_device", default_value="/dev/mitt_camera",
@@ -449,5 +497,13 @@ def generate_launch_description():
             description="file:///abs/path/camera_front.yaml from the "
                         "calibration in 06-bench-test 6.7. Empty = "
                         "uncalibrated."),
+        DeclareLaunchArgument(
+            "rviz", default_value="false",
+            description="Launch RViz2 alongside bringup (default false for "
+                        "headless/SSH operation)."),
+        DeclareLaunchArgument(
+            "rviz_config", default_value="",
+            description="Optional path to an .rviz config file; defaults to "
+                        "ros2_ws/resources/vehicle<N>.rviz if present."),
         OpaqueFunction(function=_bringup),
     ])

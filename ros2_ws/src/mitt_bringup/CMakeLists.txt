@@ -16,6 +16,10 @@ install(PROGRAMS
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(functional_scan_range_fix
+    test/test_scan_range_fix.py
+  )
 endif()
 
 ament_package()
