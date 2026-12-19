@@ -287,7 +287,9 @@ bool readAs5600(uint16_t & rawAngle, uint8_t & status, uint8_t & agc) {
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(kAs5600Addr, static_cast<uint8_t>(1)) != 1) return false;
   agc = Wire.read();
-  return (status & 0x38) == 0x20;
+  // Require MD (magnet detected) and reject MH (too strong). ML (too weak) is
+  // accepted, matching the vehicle firmware's deliberately wide air gap.
+  return (status & 0x28) == 0x20;
 }
 
 

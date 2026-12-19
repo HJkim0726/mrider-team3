@@ -122,7 +122,9 @@ bool readSteeringRegister(uint8_t reg, uint8_t *data, unsigned count) {
 bool readAngle(uint16_t &angle) {
     uint8_t status = 0, raw[2]{};
     // STATUS and RAW ANGLE have separate address-pointer behavior.
-    if (!readSteeringRegister(0x0b, &status, 1) || (status & 0x38) != 0x20 ||
+    // Require MD (magnet detected) and reject MH (too strong). ML (too weak) is
+    // accepted: vehicle 3 runs with a deliberately wide air gap.
+    if (!readSteeringRegister(0x0b, &status, 1) || (status & 0x28) != 0x20 ||
         !readSteeringRegister(0x0c, raw, 2)) return false;
     angle = (uint16_t(raw[0] & 0x0f) << 8) | raw[1];
     return true;

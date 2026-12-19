@@ -126,8 +126,9 @@ void loop() {
     return;
   }
 
-  const bool magnet_ok = (status & kStatusMD) && !(status & kStatusML) &&
-                         !(status & kStatusMH);
+  // ML (too weak) still prints as a gap warning below, but the angle is trusted
+  // for the wrap check, matching the vehicle firmware's wide air gap.
+  const bool magnet_ok = (status & kStatusMD) && !(status & kStatusMH);
 
   // Sample fast so a quick hand movement cannot skip half a turn between
   // samples and be mistaken for a wrap.
