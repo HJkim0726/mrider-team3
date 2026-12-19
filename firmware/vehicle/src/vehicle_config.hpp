@@ -42,7 +42,7 @@ constexpr VehicleConfig vehicle3 = []() {
     cfg.drive.maxEffortUs = 180;
     cfg.drive.polarity = 1;
 
-    cfg.receiverFailsafeVerified = false;
+    cfg.receiverFailsafeVerified = true;
 
     return cfg;
 }();
