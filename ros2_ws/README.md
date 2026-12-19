@@ -5,7 +5,7 @@ MITT 차량의 ROS 2 Humble 워크스페이스입니다. 이 문서는 노트북
 [docs/build/05-software.md](../docs/build/05-software.md) §5.10을 보세요.
 
 아래 명령은 모두 2026-12-02에 노트북 한 대에서 실제 센서로 확인했습니다
-(RPLIDAR A1M8, 펌웨어 1.20 / USB 웹캠 `32e6:9221`).
+(RPLIDAR A1M8, 펌웨어 1.20 / USB 웹캠 `32e6:9221`). RealSense D455(§3)는 2026-12-19에 확인했습니다.
 
 ## 0. 준비 (한 번만)
 
@@ -199,7 +199,102 @@ ros2 topic hz /camera/image_raw     # 약 30 Hz
 ros2 run rqt_image_view rqt_image_view /camera/image_raw
 ```
 
-## 3. 문제가 생기면
+## 3. 뎁스 카메라 (RealSense D455)
+
+2026-12-19에 노트북(Ubuntu 22.04, 커널 6.8, ROS 2 Humble)에서 D455
+(펌웨어 5.17.0.10, librealsense / realsense-ros 2.59.2 / 4.59.2)로 확인했습니다.
+**컬러·깊이 영상은 정상, IMU는 이 PC에서 동작하지 않습니다**(아래 "IMU" 참고).
+
+### 설치 (한 번만)
+
+ROS 저장소의 패키지를 씁니다. Intel 저장소의 커널 모듈 패키지 `librealsense2-dkms`는
+커널 6.8과 맞지 않으므로 **설치하지 않습니다**.
+
+```bash
+sudo apt update
+sudo apt install ros-humble-librealsense2* ros-humble-realsense2-camera ros-humble-realsense2-description
+```
+
+USB 접근 권한을 주는 udev 규칙을 설치하고, **규칙 적용 후 카메라를 뽑았다 다시 꽂습니다**.
+
+```bash
+sudo curl -o /etc/udev/rules.d/99-realsense-libusb.rules \
+  https://raw.githubusercontent.com/IntelRealSense/librealsense/master/config/99-realsense-libusb.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+### 연결 확인
+
+D455는 반드시 **USB 3 포트**에 꽂습니다. USB 2로 잡히면 해상도·fps가 제한됩니다.
+
+```bash
+lsusb | grep 8086:0b5c          # "Intel(R) RealSense(TM) Depth Camera 455"
+source /opt/ros/humble/setup.bash
+rs-enumerate-devices -s         # RealSense D455, 시리얼, 펌웨어가 한 줄로 나오면 OK
+```
+
+`rs-enumerate-devices`는 ROS 패키지에 들어 있어서 `/opt/ros/humble/setup.bash`를 source해야
+찾을 수 있습니다. 시리얼 번호가 `lsusb`/커널 로그와 다른 것은 정상입니다(그쪽은 칩 번호).
+
+### 구동
+
+```bash
+ros2 launch realsense2_camera rs_launch.py
+```
+
+| 토픽 | 내용 |
+|---|---|
+| `/camera/camera/color/image_raw` | 컬러 영상, 약 30 Hz (1280x720) |
+| `/camera/camera/color/camera_info` | 컬러 카메라 내부 파라미터 |
+| `/camera/camera/depth/image_rect_raw` | 깊이 영상, 약 30 Hz (848x480) |
+| `/camera/camera/aligned_depth_to_color/image_raw` | 컬러에 맞춘 깊이, `align_depth.enable:=true`일 때만 |
+
+> 차량 스택은 카메라 토픽으로 `/camera/image_raw`를 씁니다([software.md](../docs/design/software.md)).
+> D455를 차량 카메라로 쓰려면 `/camera/camera/color/image_raw`를 리매핑해야 합니다. 아직 하지 않았습니다.
+
+### 확인
+
+```bash
+ros2 topic hz /camera/camera/color/image_raw        # 약 26~30 Hz (hz 도구 부하로 조금 낮게 나옴)
+ros2 topic hz /camera/camera/depth/image_rect_raw
+```
+
+시작할 때 나오는 `No valid configuration file found at ~/.realsense-config.json` 경고는
+기본 설정을 쓴다는 뜻이라 무시해도 됩니다.
+
+### ArUco 마커 인식: `bringup/launch_aruco.sh`
+
+D455, ArUco 인식 노드(`src/mitt_perception`), RViz(원본 영상 + 인식 영상)를 한 번에 띄웁니다.
+colcon 빌드 없이 동작합니다.
+
+```bash
+ros2_ws/bringup/launch_aruco.sh                  # 도메인 0
+MITT_VEHICLE=N ros2_ws/bringup/launch_aruco.sh   # 차량 N
+NO_RVIZ=1 ros2_ws/bringup/launch_aruco.sh        # RViz 없이
+```
+
+- 대상 마커: `DICT_4X4_50`, id 1. 설정은 [`src/mitt_perception/config/aruco.yaml`](src/mitt_perception/config/aruco.yaml).
+- 출력: `/aruco/detected`(Bool), `/aruco/pose`(카메라 광학 좌표계: x 오른쪽, y 아래, z 앞),
+  TF `camera_color_optical_frame → aruco_marker_1`, `/aruco/debug_image`(오른쪽 위에 x y z / roll pitch yaw).
+- **`marker_length`는 흰 여백을 뺀 검은 사각형 한 변(m)입니다.** 거리가 이 값에 비례해서 틀어집니다.
+  깊이 영상과 비교해 맞는지 확인하세요.
+- 노드 로그는 `/tmp/mitt_aruco.XXXXXX/`에 남습니다.
+
+### IMU (동작 안 함, 보류)
+
+`enable_gyro:=true enable_accel:=true unite_imu_method:=2`로 띄우면 `/camera/camera/imu`
+토픽은 생기지만 메시지가 오지 않습니다. 드라이버 로그에 `Motion Module failure ... Hardware Error`,
+커널 로그에 `hid-sensor-hub ... No report with id 0xffffffff found`가 남고, ROS 없이
+`rs-data-collect`로 읽어도 데이터가 0개입니다.
+
+- 이 librealsense는 IMU를 커널 센서 드라이버(`hid_sensor_accel_3d`, `hid_sensor_gyro_3d`)를 통해
+  읽습니다. 커널 6.8에는 Intel의 D4xx IMU 패치가 없어서 이 경로가 실패하는 것으로 보입니다(추정, 미검증).
+- 커널 HID 드라이버를 떼어 내면(`/sys/bus/usb/drivers/usbhid/unbind`) IMU 모듈 자체가 사라집니다.
+  해결책이 아닙니다. 떼어 냈다면 **카메라를 다시 꽂아** 원상복구하세요.
+- 필요해지면: librealsense를 소스에서 `-DFORCE_RSUSB_BACKEND=ON`으로 빌드(+ realsense-ros 재빌드).
+  그 전에 다른 PC(RealSense Viewer)에서 IMU가 나오는지 보면 하드웨어 고장과 구분할 수 있습니다.
+
+## 4. 문제가 생기면
 
 | 증상 | 원인 / 해결 |
 |---|---|
@@ -213,3 +308,8 @@ ros2 run rqt_image_view rqt_image_view /camera/image_raw
 | 카메라가 20 fps | `exposure_dynamic_framerate`가 1. udev 규칙 확인, 또는 `v4l2-ctl -d /dev/mitt_camera -c exposure_dynamic_framerate=0` |
 | 압축 토픽이 `/image_raw/compressed`에 있음 | `-r image_raw:=` 리매핑을 썼음. `-r __ns:=/camera`로 |
 | 노드를 Ctrl-C로 끌 때 `rclcpp::exceptions::RCLError` | `rplidar_node`가 종료 중에 내는 메시지. 동작과 무관 |
+| `rs-enumerate-devices`: "No device detected" | `lsusb \| grep 0b5c`로 확인. 없으면 다시 꽂기(USB-C 쪽 접촉이 헐거우면 끊김이 잦음). udev 규칙 설치 직후라면 다시 꽂아야 적용됨 |
+| `rs-enumerate-devices`: command not found | `source /opt/ros/humble/setup.bash` 안 함 |
+| realsense 노드: "No RealSense devices were found!" 반복 | 위와 같음. 다른 RealSense 프로세스가 장치를 잡고 있지 않은지 `pgrep -fa realsense` |
+| realsense 노드가 Ctrl-C에 5초 넘게 안 꺼짐 | 장치를 닫는 데 시간이 걸림. 기다리면 SIGTERM으로 종료됨 |
+| ArUco 토픽이 다른 터미널에서 안 보임 | 예전 설정으로 떠 있던 ros2 데몬. `ros2 daemon stop` 후 다시 확인 |

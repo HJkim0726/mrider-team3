@@ -24,6 +24,8 @@ Publishes
   /aruco/detected     std_msgs/Bool              every frame
   /aruco/pose         geometry_msgs/PoseStamped  marker in the camera optical
                                                  frame (x right, y down, z forward)
+  /aruco/yaw          std_msgs/Float32           yaw of that pose, radians (ZYX,
+                                                 same value as the overlay's yaw)
   /aruco/debug_image  sensor_msgs/Image          outlines + axes (optional)
   TF  <camera optical frame> -> aruco_marker_<id>  (optional)
 
@@ -42,7 +44,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Float32
 from tf2_ros import TransformBroadcaster
 
 
@@ -135,6 +137,7 @@ class ArucoDetector(Node):
 
         self.detected_pub = self.create_publisher(Bool, "/aruco/detected", 10)
         self.pose_pub = self.create_publisher(PoseStamped, "/aruco/pose", 10)
+        self.yaw_pub = self.create_publisher(Float32, "/aruco/yaw", 10)
         self.debug_pub = (self.create_publisher(Image, "/aruco/debug_image", 1)
                           if self.publish_debug else None)
         self.tf_broadcaster = TransformBroadcaster(self) if self.publish_tf else None
@@ -203,6 +206,7 @@ class ArucoDetector(Node):
         o = pose.pose.orientation
         o.x, o.y, o.z, o.w = qx, qy, qz, qw
         self.pose_pub.publish(pose)
+        self.yaw_pub.publish(Float32(data=float(rotation_matrix_to_rpy(rot)[2])))
 
         if self.tf_broadcaster is not None:
             t = TransformStamped()
