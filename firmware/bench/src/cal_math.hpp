@@ -90,6 +90,53 @@ inline SteeringCalResult computeSteeringCal(
     return out;
 }
 
+// Repeated steering calibration using three samples per position.
+inline SteeringCalResult computeRepeatedSteeringCal(
+    const uint16_t (&left)[3],
+    const uint16_t (&center)[3],
+    const uint16_t (&right)[3],
+    float leftDeg,
+    float rightDeg,
+    uint16_t maxSpread = 10) {
+
+    const auto stable = [maxSpread](const uint16_t (&v)[3]) {
+        for (unsigned i = 0; i < 3; ++i) {
+            if (v[i] > kAs5600MaxCount) return false;
+        }
+
+        const auto bounds = std::minmax_element(v, v + 3);
+        return (*bounds.second - *bounds.first) <= maxSpread;
+    };
+
+    if (!stable(left) || !stable(center) || !stable(right)) {
+        SteeringCalResult out;
+        out.error = "Steering samples invalid or not repeatable";
+        return out;
+    }
+
+    const auto average = [](const uint16_t (&v)[3]) {
+        return static_cast<uint16_t>(
+            (static_cast<uint32_t>(v[0]) + v[1] + v[2] + 1) / 3);
+    };
+
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!computeSteeringCal(
+                left[i], center[i], right[i],
+                leftDeg, rightDeg).ok) {
+            SteeringCalResult out;
+            out.error = "Invalid steering sweep";
+            return out;
+        }
+    }
+
+    return computeSteeringCal(
+        average(left),
+        average(center),
+        average(right),
+        leftDeg,
+        rightDeg);
+}
+
 inline RolloutCalResult computeRolloutCal(int32_t rawDeltaTicks, float distanceMeters) {
     RolloutCalResult out;
     if (!std::isfinite(distanceMeters) || distanceMeters <= 0.1f) {
