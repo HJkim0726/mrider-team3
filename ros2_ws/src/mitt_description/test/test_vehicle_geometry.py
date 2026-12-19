@@ -164,3 +164,33 @@ def test_team_vehicle_has_what_merge2_needs_measured():
     over = VC.load_overlay(str(PKG), TEAM_VEHICLE)
     missing = [k for k in MERGE2_KEYS if k not in over]
     assert not missing, f'vehicle{TEAM_VEHICLE}.yaml lacks measured {missing}'
+
+
+def test_vehicle3_sensor_extrinsics_match_measured_config():
+    """Vehicle 3 URDF applies measured IMU, LiDAR, and camera extrinsics."""
+    d, root = dims(TEAM_VEHICLE), urdf(TEAM_VEHICLE)
+    with open(PKG / 'config' / 'vehicles' / 'vehicle3_sensors.yaml') as fh:
+        s = yaml.safe_load(fh)
+
+    imu = s['imu']
+    imu_origin = root.find("joint[@name='imu_joint']/origin")
+    assert [float(v) for v in imu_origin.get('xyz').split()] == pytest.approx(
+        [imu['x'], imu['y'], d['wheel_radius'] + imu['z_above_rear_axle']], abs=TOL)
+    assert [float(v) for v in imu_origin.get('rpy').split()] == pytest.approx(
+        [imu['roll'], imu['pitch'], imu['yaw']], abs=TOL)
+
+    assert root.find("link[@name='mast_link']") is None
+
+    mount = s['sensor_mount']
+    for joint_name, key in (('laser_joint', 'lidar'), ('camera_joint', 'camera')):
+        part = s[key]
+        joint = root.find(f"joint[@name='{joint_name}']")
+        assert joint.find('parent').get('link') == 'base_link'
+        origin = joint.find('origin')
+        assert [float(v) for v in origin.get('xyz').split()] == pytest.approx([
+            d['wheelbase'] + mount['x_from_front_axle'] + part['x_from_mount_rear'],
+            mount['y'] + part['y'],
+            d['wheel_radius'] + mount['z_above_front_axle'] + part['z_from_mount_bottom'],
+        ], abs=TOL)
+        assert [float(v) for v in origin.get('rpy').split()] == pytest.approx(
+            [part['roll'], part['pitch'], part['yaw']], abs=TOL)

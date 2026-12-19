@@ -22,6 +22,11 @@
   <xacro:property name="wheel_rr"    value="${ds['wheel_radius']}"/>
   <xacro:property name="body_hh"     value="${ds['chassis_height']}"/>
 
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <xacro:property name="v3_sensors"
+      value="${xacro.load_yaml('$(find mitt_description)/config/vehicles/vehicle3_sensors.yaml')}"/>
+  </xacro:if>
+
   <material name="mast_grey"><color rgba="0.35 0.35 0.35 1.0"/></material>
   <!-- Distinct per sensor. These were all mast_grey, which made the LiDAR,
        camera and IMU indistinguishable from the pole they hang off - a
@@ -37,26 +42,28 @@
   <xacro:property name="mast_base_z" value="${wheel_rr + body_hh*0.75}"/>
   <xacro:property name="mast_len" value="${mast_h - mast_base_z}"/>
 
-  <link name="mast_link">
-    <visual>
-      <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
-      <geometry><cylinder radius="${mast_r}" length="${mast_len}"/></geometry>
-      <material name="mast_grey"/>
-    </visual>
-    <collision>
-      <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
-      <geometry><cylinder radius="${mast_r}" length="${mast_len}"/></geometry>
-    </collision>
-    <xacro:inertial_cylinder mass="0.4" length="${mast_len}" radius="${mast_r}">
-      <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
-    </xacro:inertial_cylinder>
-  </link>
+  <xacro:unless value="${'$(arg vehicle)' == '3'}">
+    <link name="mast_link">
+      <visual>
+        <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${mast_r}" length="${mast_len}"/></geometry>
+        <material name="mast_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${mast_r}" length="${mast_len}"/></geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="0.4" length="${mast_len}" radius="${mast_r}">
+        <origin xyz="0 0 ${mast_len/2}" rpy="0 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
 
-  <joint name="mast_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="mast_link"/>
-    <origin xyz="${wb*0.45} 0 ${mast_base_z}" rpy="0 0 0"/>
-  </joint>
+    <joint name="mast_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="mast_link"/>
+      <origin xyz="${wb*0.45} 0 ${mast_base_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:unless>
 
   <!-- ==== 2D LiDAR ======================================================== -->
   <link name="laser_link">
@@ -77,11 +84,22 @@
     </xacro:inertial_cylinder>
   </link>
 
-  <joint name="laser_joint" type="fixed">
-    <parent link="mast_link"/>
-    <child link="laser_link"/>
-    <origin xyz="0 0 ${mast_len - 0.06}" rpy="0 0 0"/>
-  </joint>
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <joint name="laser_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="laser_link"/>
+      <origin
+        xyz="${wb + v3_sensors['sensor_mount']['x_from_front_axle'] + v3_sensors['lidar']['x_from_mount_rear']} ${v3_sensors['sensor_mount']['y'] + v3_sensors['lidar']['y']} ${wheel_rr + v3_sensors['sensor_mount']['z_above_front_axle'] + v3_sensors['lidar']['z_from_mount_bottom']}"
+        rpy="${v3_sensors['lidar']['roll']} ${v3_sensors['lidar']['pitch']} ${v3_sensors['lidar']['yaw']}"/>
+    </joint>
+  </xacro:if>
+  <xacro:unless value="${'$(arg vehicle)' == '3'}">
+    <joint name="laser_joint" type="fixed">
+      <parent link="mast_link"/>
+      <child link="laser_link"/>
+      <origin xyz="0 0 ${mast_len - 0.06}" rpy="0 0 0"/>
+    </joint>
+  </xacro:unless>
 
   <gazebo reference="laser_link">
     <sensor name="lidar" type="gpu_lidar">
@@ -131,11 +149,22 @@
     </xacro:inertial_box>
   </link>
 
-  <joint name="camera_joint" type="fixed">
-    <parent link="mast_link"/>
-    <child link="camera_link"/>
-    <origin xyz="0.02 0 ${mast_len - 0.14}" rpy="0 ${-cam_pitch} 0"/>
-  </joint>
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <joint name="camera_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_link"/>
+      <origin
+        xyz="${wb + v3_sensors['sensor_mount']['x_from_front_axle'] + v3_sensors['camera']['x_from_mount_rear']} ${v3_sensors['sensor_mount']['y'] + v3_sensors['camera']['y']} ${wheel_rr + v3_sensors['sensor_mount']['z_above_front_axle'] + v3_sensors['camera']['z_from_mount_bottom']}"
+        rpy="${v3_sensors['camera']['roll']} ${v3_sensors['camera']['pitch']} ${v3_sensors['camera']['yaw']}"/>
+    </joint>
+  </xacro:if>
+  <xacro:unless value="${'$(arg vehicle)' == '3'}">
+    <joint name="camera_joint" type="fixed">
+      <parent link="mast_link"/>
+      <child link="camera_link"/>
+      <origin xyz="0.02 0 ${mast_len - 0.14}" rpy="0 ${-cam_pitch} 0"/>
+    </joint>
+  </xacro:unless>
 
   <!-- REP-103 optical frame: z forward, x right, y down. -->
   <link name="camera_optical_link"/>
@@ -177,10 +206,21 @@
     </xacro:inertial_box>
   </link>
 
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <xacro:property name="imu_xyz"
+      value="${v3_sensors['imu']['x']} ${v3_sensors['imu']['y']} ${wheel_rr + v3_sensors['imu']['z_above_rear_axle']}"/>
+    <xacro:property name="imu_rpy"
+      value="${v3_sensors['imu']['roll']} ${v3_sensors['imu']['pitch']} ${v3_sensors['imu']['yaw']}"/>
+  </xacro:if>
+  <xacro:unless value="${'$(arg vehicle)' == '3'}">
+    <xacro:property name="imu_xyz" value="${wb*0.35} 0 ${wheel_rr + 0.06}"/>
+    <xacro:property name="imu_rpy" value="0 0 0"/>
+  </xacro:unless>
+
   <joint name="imu_joint" type="fixed">
     <parent link="base_link"/>
     <child link="imu_link"/>
-    <origin xyz="${wb*0.35} 0 ${wheel_rr + 0.06}" rpy="0 0 0"/>
+    <origin xyz="${imu_xyz}" rpy="${imu_rpy}"/>
   </joint>
 
   <gazebo reference="imu_link">

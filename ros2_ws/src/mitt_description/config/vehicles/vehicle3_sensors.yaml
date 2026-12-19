@@ -1,0 +1,57 @@
+# Vehicle 3 measured sensor extrinsics (Team 3).
+#
+# Reference frame in URDF (mitt_base.xacro, REP-105):
+#   base_link = rear axle center projected onto the ground plane (Z = 0 at floor),
+#               +X forward, +Y left, +Z up.
+#   rear axle center  = (0,         0, wheel_radius) in base_link
+#   front axle center = (wheelbase, 0, wheel_radius) in base_link
+#
+# Keep mitt_dimensions.yaml / vehicle3.yaml keys frozen per docs/course/teams.md;
+# sensor extrinsics live here and are loaded by mitt_sensors.xacro for vehicle:=3.
+
+imu:
+  # Measured on vehicle 3, 2026-12-19, tape from REAR wheel axle center.
+  # Adafruit BNO085 silkscreen axes verified by mounting photo:
+  #   +X forward, +Y left, +Z up (aligned with base_link -> rpy = 0 0 0).
+  x: 0.285                  # m  forward from rear axle center
+  y: 0.070                  # m  left from rear axle center (REP-103 +Y = vehicle left, 70 mm left)
+  z_above_rear_axle: 0.055  # m  upward from rear axle center (base_link z = wheel_radius + 0.055)
+  roll: 0.0                 # rad
+  pitch: 0.0                # rad
+  yaw: 0.0                  # rad
+
+sensor_mount:
+  # Combined camera + LiDAR box mount (cad/sensor_mount.scad, 100 x 100 mm base).
+  # Mounted on the flat Land Rover Defender bonnet (~300 mm above ground);
+  # rear-bottom edge center sits directly above the FRONT wheel axle center
+  # at X = wheelbase, Y = 0, Z = wheel_radius (97.5 mm) + 212.5 mm = 310.0 mm from ground.
+  x_from_front_axle: 0.0     # m  rear edge center offset from front axle center
+  y: 0.0                     # m  centered laterally
+  z_above_front_axle: 0.2125 # m  mount underside height above front axle center (base_link z = 0.310 m)
+
+lidar:
+  # RPLIDAR A1M8 on top plate of cad/sensor_mount.scad:
+  #   dx = PLATE_W/2 (50 mm) + LID_X (0 mm) = +50.0 mm from mount rear edge
+  #   dz = PLATE_T (3 mm) + GAP (45 mm) + PLATE_T (3 mm) + A1M8 scan plane (31.5 mm) = +82.5 mm
+  #   -> base_link xyz = (wheelbase + 0.050, 0.0, wheel_radius + 0.2125 + 0.0825)
+  #                    = (0.585, 0.0, 0.3925) m for vehicle3.
+  # Cable notch faces -X (LID_SLOT_ANG = 180 deg); verify 0-deg heading (yaw 0 vs pi) in RViz.
+  x_from_mount_rear: 0.050  # m
+  y: 0.0                    # m
+  z_from_mount_bottom: 0.0825  # m
+  roll: 0.0                 # rad
+  pitch: 0.0                # rad
+  yaw: 0.0                  # rad
+
+camera:
+  # USB 1080p 120-deg fixed-focus camera on base plate of cad/sensor_mount.scad:
+  #   dx = PLATE_W/2 (50 mm) + CAM_X (25 mm) = +75.0 mm from mount rear edge
+  #   dz = PLATE_T (3 mm) + CAM_H (10 mm) + body_h/2 (15 mm) = +28.0 mm
+  #   -> base_link xyz = (wheelbase + 0.075, 0.0, wheel_radius + 0.2125 + 0.028)
+  #                    = (0.610, 0.0, 0.3380) m for vehicle3.
+  x_from_mount_rear: 0.075  # m
+  y: 0.0                    # m
+  z_from_mount_bottom: 0.028  # m
+  roll: 0.0                 # rad
+  pitch: 0.0                # rad  mounted horizontally on flat base plate
+  yaw: 0.0                  # rad
