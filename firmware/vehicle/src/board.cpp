@@ -44,8 +44,8 @@ private:
         uint16_t checksum = 0xffff;
         for (unsigned i = 0; i < 30; ++i) checksum -= frame[i];
         if (checksum != read16(30)) return;
-        const uint16_t steer = read16(2), drive = read16(4);
-        const uint16_t mux = read16(10), mode = read16(12);
+        const uint16_t steer = readChannel(2), drive = readChannel(4);
+        const uint16_t mux = readChannel(10), mode = readChannel(12);
         if (!plausible(steer) || !plausible(drive) || !plausible(mux) || !plausible(mode)) {
             received = false;
             return;
@@ -65,6 +65,10 @@ private:
     uint16_t read16(unsigned offset) const {
         return uint16_t(frame[offset]) | (uint16_t(frame[offset + 1]) << 8);
     }
+
+    // Channel values are 12 bits. 18-channel i-BUS receivers pack channels 15-18
+    // into the top nibble of each word, so a raw read is far out of range.
+    uint16_t readChannel(unsigned offset) const { return read16(offset) & 0x0fff; }
 
     static bool plausible(uint16_t value) { return value >= rcMin && value <= rcMax; }
 

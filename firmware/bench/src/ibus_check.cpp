@@ -82,7 +82,9 @@ void acceptByte(uint8_t byte, uint32_t nowUs) {
   bool plausible = true;
 
   for (unsigned ch = 0; ch < 6; ++ch) {
-    candidate[ch] = read16(2 + ch * 2);
+    // Channel values are 12 bits. 18-channel i-BUS receivers pack channels
+    // 15-18 into the top nibble of each word.
+    candidate[ch] = read16(2 + ch * 2) & 0x0FFF;
 
     if (candidate[ch] < kRcMinUs ||
         candidate[ch] > kRcMaxUs) {

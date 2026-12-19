@@ -86,9 +86,11 @@ struct IbusReader {
       bool plausible = true;
 
       for (unsigned i = 0; i < 6; ++i) {
+        // Channel values are 12 bits. 18-channel i-BUS receivers pack channels
+        // 15-18 into the top nibble of each word.
         candidate[i] =
-            static_cast<uint16_t>(frame[2 + i * 2]) |
-            (static_cast<uint16_t>(frame[3 + i * 2]) << 8);
+            (static_cast<uint16_t>(frame[2 + i * 2]) |
+             (static_cast<uint16_t>(frame[3 + i * 2]) << 8)) & 0x0FFF;
 
         if (candidate[i] < 900 || candidate[i] > 2100) {
           plausible = false;
