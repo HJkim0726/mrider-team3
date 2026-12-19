@@ -78,9 +78,41 @@ void acceptByte(uint8_t byte, uint32_t nowUs) {
     return;
   }
 
+  uint16_t candidate[6]{};
+  bool plausible = true;
+
   for (unsigned ch = 0; ch < 6; ++ch) {
-    channels[ch] = read16(2 + ch * 2);
+    candidate[ch] = read16(2 + ch * 2);
+
+    if (candidate[ch] < kRcMinUs ||
+        candidate[ch] > kRcMaxUs) {
+      plausible = false;
+    }
   }
+
+  if (!plausible) {
+    haveFrame = false;
+    static uint32_t rejected = 0;
+    ++rejected;
+
+    if (rejected == 1 || rejected % 100 == 0) {
+      Serial.printf("INVALID FRAME #%lu HEX: ",
+                    (unsigned long)rejected);
+
+      for (unsigned i = 0; i < 32; ++i) {
+        Serial.printf("%02X ", (unsigned)frame[i]);
+      }
+
+      Serial.println();
+    }
+
+    return;
+  }
+
+  for (unsigned ch = 0; ch < 6; ++ch) {
+    channels[ch] = candidate[ch];
+  }
+
   lastValidUs = nowUs;
   haveFrame = true;
   ++validFrames;
