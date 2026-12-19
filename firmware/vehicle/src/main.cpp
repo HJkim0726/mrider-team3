@@ -32,7 +32,9 @@ void controlTick() {
 void setup() {
     mitt::startBoard();
     calibrationBoot = mitt::readCalibrationStorage();
-    controlTimer.priority(64);
+    // Lower priority than Serial3 (64) so the i-BUS UART can preempt the ~0.9 ms AS5600 reads
+    // here (at equal priority its 4-byte FIFO overran); still higher than the 128 default.
+    controlTimer.priority(96);
     controlTimer.begin(controlTick, mitt::controlPeriodUs);
     mitt::startRos();
 }
