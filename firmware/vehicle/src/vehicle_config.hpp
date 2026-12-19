@@ -30,7 +30,7 @@ constexpr VehicleConfig vehicle3 = []() {
     cfg.steering.ki = 0.0f;
     cfg.steering.kd = 15.0f;
     cfg.steering.maxEffortUs = 180;
-    cfg.steering.polarity = 0;
+    cfg.steering.polarity = -1;
 
     // Measured drive encoder: 5 m / 279 ticks.
     cfg.drive.encoderReverse = true;
@@ -40,7 +40,7 @@ constexpr VehicleConfig vehicle3 = []() {
     cfg.drive.effortUsPerMps = 200.0f;
     cfg.drive.slewUsPerSecond = 400.0f;
     cfg.drive.maxEffortUs = 180;
-    cfg.drive.polarity = 0;
+    cfg.drive.polarity = 1;
 
     cfg.receiverFailsafeVerified = false;
 
