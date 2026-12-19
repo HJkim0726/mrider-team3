@@ -30,15 +30,16 @@ sensor_mount:
   z_above_front_axle: 0.2125 # m  mount underside height above front axle center (base_link z = 0.310 m)
 
 lidar:
-  # RPLIDAR A1M8 on top plate of cad/sensor_mount.scad:
+  # Slamtec RPLIDAR A2 (360-deg, datasheet: Ø 76 mm x H 41 mm, laser plane = 31.0 mm above base)
+  # seated inside the circular clamp ring (ID 78 mm, H 13 mm) on cad/sensor_mount.scad:
   #   dx = PLATE_W/2 (50 mm) + LID_X (0 mm) = +50.0 mm from mount rear edge
-  #   dz = PLATE_T (3 mm) + GAP (45 mm) + PLATE_T (3 mm) + A1M8 scan plane (31.5 mm) = +82.5 mm
-  #   -> base_link xyz = (wheelbase + 0.050, 0.0, wheel_radius + 0.2125 + 0.0825)
-  #                    = (0.585, 0.0, 0.3925) m for vehicle3.
+  #   dz = PLATE_T (3 mm) + GAP (45 mm) + PLATE_T (3 mm) + A2 scan plane (31.0 mm) = +82.0 mm
+  #   -> base_link xyz = (wheelbase + 0.050, 0.0, wheel_radius + 0.2125 + 0.0820)
+  #                    = (0.585, 0.0, 0.3920) m for vehicle3.
   # Cable notch faces -X (LID_SLOT_ANG = 180 deg); verify 0-deg heading (yaw 0 vs pi) in RViz.
   x_from_mount_rear: 0.050     # m
   y: 0.0                       # m
-  z_from_mount_bottom: 0.0825  # m
+  z_from_mount_bottom: 0.0820  # m
   roll: 0.0                    # rad
   pitch: 0.0                   # rad
   yaw: 0.0                     # rad

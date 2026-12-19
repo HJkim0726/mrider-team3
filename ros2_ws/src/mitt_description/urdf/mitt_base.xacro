@@ -47,6 +47,11 @@
        Orientation legibility is worth real points in every TF and Nav2 lab. -->
   <material name="mitt_tyre"><color rgba="0.10 0.10 0.11 1.0"/></material>
   <material name="mitt_rim"><color rgba="0.62 0.63 0.66 1.0"/></material>
+  <material name="mitt_wood"><color rgba="0.82 0.72 0.56 1.0"/></material>
+  <material name="mitt_red"><color rgba="0.82 0.14 0.14 1.0"/></material>
+  <material name="mitt_lamp"><color rgba="0.98 0.94 0.72 1.0"/></material>
+  <material name="mitt_taillight"><color rgba="0.58 0.08 0.10 1.0"/></material>
+  <material name="mitt_charcoal"><color rgba="0.08 0.09 0.10 1.0"/></material>
 
   <!-- ==== base_link ======================================================= -->
   <!-- Massless reference frame at the rear axle centre, on the ground. -->
@@ -66,18 +71,78 @@
 
          The mesh is a visual proxy for a Defender-style ride-on, NOT a scan of
          the donor vehicle. Nothing is dimensioned from it. -->
-    <visual>
-      <origin xyz="0 0 ${-body_h/2}" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://mitt_description/meshes/mitt_body.obj"
-              scale="${body_l} ${body_w} ${body_h}"/>
-      </geometry>
-      <!-- NO <material> HERE, DELIBERATELY. A material on a mesh visual is
-           converted to an SDF <material> whose diffuse colour OVERRIDES the
-           mesh's own, which is what suppressed the body texture until
-           2026-09-04. Leaving it off lets mitt_body.mtl paint the shell in
-           both Gazebo and RViz. See meshes/README.md for the full correction. -->
-    </visual>
+    <xacro:if value="${'$(arg vehicle)' == '3'}">
+      <!-- Vehicle 3 actual open-cockpit Land Rover Defender shell (daehotoys #1058).
+           chassis_link origin sits at (body_cx, 0, body_cz) in base_link, so subtract
+           (body_cx, 0, body_cz) to place parts at exact measured base_link coordinates:
+           floor Z=0.075, front bonnet top Z=0.300, rear deck top Z=0.325, open cockpit. -->
+      <!-- Lower white molded cockpit floor (IMU sits on white footwell floor) -->
+      <visual>
+        <origin xyz="0 0 ${0.100 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="${body_l} ${body_w*0.92} 0.050"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Solid white battery-bay / seat base directly under the birch plywood lid (no void under plate) -->
+      <visual>
+        <origin xyz="${0.050 - body_cx} 0 ${0.142 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.240 ${body_w*0.92} 0.135"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Front bonnet (X = 0.42..0.7275, top at Z = 0.300 m under front LiDAR mount Z=0.310) -->
+      <visual>
+        <origin xyz="${(0.42 + (body_cx + body_l/2))/2 - body_cx} 0 ${0.1875 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="${(body_cx + body_l/2) - 0.42} ${body_w} 0.225"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Rear deck wall (X = -0.1925..-0.070, top at Z = 0.325 m under rear 2020 rail) -->
+      <visual>
+        <origin xyz="${((body_cx - body_l/2) - 0.07)/2 - body_cx} 0 ${0.200 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="${-0.07 - (body_cx - body_l/2)} ${body_w} 0.250"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Left & right rear quarter panels behind the open door cutout (X = -0.07..+0.14, top Z = 0.280 m) -->
+      <visual>
+        <origin xyz="${0.035 - body_cx} ${body_w/2 - 0.022} ${0.1775 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.210 0.044 0.205"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.035 - body_cx} ${-body_w/2 + 0.022} ${0.1775 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.210 0.044 0.205"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Left & right low door sills (doors removed -> open cutout X = +0.14..+0.39, sill top Z = 0.175 m) -->
+      <visual>
+        <origin xyz="${0.265 - body_cx} ${body_w/2 - 0.022} ${0.125 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.250 0.044 0.100"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.265 - body_cx} ${-body_w/2 + 0.022} ${0.125 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.250 0.044 0.100"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <!-- Left & right front cowl pillars ahead of the door cutout (X = +0.39..+0.42) -->
+      <visual>
+        <origin xyz="${0.405 - body_cx} ${body_w/2 - 0.022} ${0.1875 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.030 0.044 0.225"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.405 - body_cx} ${-body_w/2 + 0.022} ${0.1875 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.030 0.044 0.225"/></geometry>
+        <material name="mitt_white"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="${'$(arg vehicle)' == '3'}">
+      <visual>
+        <origin xyz="0 0 ${-body_h/2}" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://mitt_description/meshes/mitt_body.obj"
+                scale="${body_l} ${body_w} ${body_h}"/>
+        </geometry>
+      </visual>
+    </xacro:unless>
     <!-- Collision stays a PRIMITIVE BOX, deliberately. Mesh collision would
          cost physics time for no benefit here, and would couple the collision
          envelope to whatever mesh happens to be installed - so swapping the
@@ -98,6 +163,136 @@
     <origin xyz="${body_cx} 0 ${body_cz}" rpy="0 0 0"/>
   </joint>
 
+  <!-- RViz2 RobotModel applies one material per link, so group vehicle 3 accent
+       visuals by color into lightweight visual-only child links under chassis_link. -->
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <link name="vehicle3_trim_link">
+      <!-- Grille, headlight bezels, bonnet tread pads, dashboard, rockers, bumpers, taillight bezels -->
+      <visual>
+        <origin xyz="${body_l/2 + 0.005} 0 ${0.205 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.014 ${body_w*0.64} 0.090"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${body_l/2 + 0.004} ${body_w*0.39} ${0.225 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.014 0.072 0.056"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${body_l/2 + 0.004} ${-body_w*0.39} ${0.225 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.014 0.072 0.056"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.55 - body_cx} ${body_w*0.39} ${0.302 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.180 0.068 0.004"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.55 - body_cx} ${-body_w*0.39} ${0.302 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.180 0.068 0.004"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.405 - body_cx} 0 ${0.275 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.060 ${body_w*0.84} 0.060"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="0 ${body_w/2 + 0.004} ${0.105 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="${body_l*0.52} 0.012 0.045"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="0 ${-body_w/2 - 0.004} ${0.105 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="${body_l*0.52} 0.012 0.045"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${body_l/2 + 0.010} 0 ${0.105 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.028 ${body_w*1.02} 0.048"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.010} 0 ${0.105 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.028 ${body_w*1.02} 0.048"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.004} ${body_w*0.41} ${0.215 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.012 0.048 0.135"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.004} ${-body_w*0.41} ${0.215 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.012 0.048 0.135"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+      <visual>
+        <origin xyz="${0.345 - body_cx} ${-body_w/2 + 0.024} ${0.193 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.036 0.036 0.036"/></geometry>
+        <material name="mitt_charcoal"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_trim_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="vehicle3_trim_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="vehicle3_lights_link">
+      <visual>
+        <origin xyz="${body_l/2 + 0.009} ${body_w*0.39} ${0.225 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.008 0.052 0.038"/></geometry>
+        <material name="mitt_lamp"/>
+      </visual>
+      <visual>
+        <origin xyz="${body_l/2 + 0.009} ${-body_w*0.39} ${0.225 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.008 0.052 0.038"/></geometry>
+        <material name="mitt_lamp"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_lights_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="vehicle3_lights_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="vehicle3_red_link">
+      <!-- Right-side E-stop mushroom button + rear vertical dual taillights -->
+      <visual>
+        <origin xyz="${0.345 - body_cx} ${-body_w/2 + 0.024} ${0.223 - body_cz}" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.021" length="0.024"/></geometry>
+        <material name="mitt_red"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.009} ${body_w*0.41} ${0.245 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.006 0.032 0.042"/></geometry>
+        <material name="mitt_red"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.009} ${body_w*0.41} ${0.185 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.006 0.032 0.042"/></geometry>
+        <material name="mitt_red"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.009} ${-body_w*0.41} ${0.245 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.006 0.032 0.042"/></geometry>
+        <material name="mitt_red"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_l/2 - 0.009} ${-body_w*0.41} ${0.185 - body_cz}" rpy="0 0 0"/>
+        <geometry><box size="0.006 0.032 0.042"/></geometry>
+        <material name="mitt_red"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_red_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="vehicle3_red_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
   <!-- ==== Equipment plate ================================================= -->
   <!--
     The removed seat is replaced by a plate carrying laptop + LiDAR + control
@@ -108,15 +303,31 @@
     margin is a genuine risk introduced by the 12 V single-seater class, and
     a twin that hides it would be worse than useless.
   -->
-  <xacro:property name="plate_l" value="${body_l*0.40}"/>
-  <xacro:property name="plate_w" value="${body_w*0.70}"/>
-  <xacro:property name="plate_h" value="0.02"/>
-  <xacro:property name="plate_z" value="${wheel_r + body_h*0.75}"/>
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <!-- Vehicle 3 birch plywood battery-bay lid / laptop deck inside the open cockpit -->
+    <xacro:property name="plate_l" value="0.215"/>
+    <xacro:property name="plate_w" value="0.320"/>
+    <xacro:property name="plate_h" value="0.012"/>
+    <xacro:property name="plate_x" value="0.055"/>
+    <xacro:property name="plate_z" value="0.215"/>
+  </xacro:if>
+  <xacro:unless value="${'$(arg vehicle)' == '3'}">
+    <xacro:property name="plate_l" value="${body_l*0.40}"/>
+    <xacro:property name="plate_w" value="${body_w*0.70}"/>
+    <xacro:property name="plate_h" value="0.02"/>
+    <xacro:property name="plate_x" value="${wheelbase*0.45}"/>
+    <xacro:property name="plate_z" value="${wheel_r + body_h*0.75}"/>
+  </xacro:unless>
 
   <link name="equipment_plate_link">
     <visual>
       <geometry><box size="${plate_l} ${plate_w} ${plate_h}"/></geometry>
-      <material name="mitt_dark"/>
+      <xacro:if value="${'$(arg vehicle)' == '3'}">
+        <material name="mitt_wood"/>
+      </xacro:if>
+      <xacro:unless value="${'$(arg vehicle)' == '3'}">
+        <material name="mitt_dark"/>
+      </xacro:unless>
     </visual>
     <collision>
       <geometry><box size="${plate_l} ${plate_w} ${plate_h}"/></geometry>
@@ -129,7 +340,7 @@
   <joint name="equipment_plate_joint" type="fixed">
     <parent link="base_link"/>
     <child link="equipment_plate_link"/>
-    <origin xyz="${wheelbase*0.45} 0 ${plate_z}" rpy="0 0 0"/>
+    <origin xyz="${plate_x} 0 ${plate_z}" rpy="0 0 0"/>
   </joint>
 
   <!-- ==== Wheel macros ==================================================== -->

@@ -31,10 +31,17 @@
   <!-- Distinct per sensor. These were all mast_grey, which made the LiDAR,
        camera and IMU indistinguishable from the pole they hang off - a
        genuine nuisance when a lab asks "where is base_link -> laser_link?" -->
-  <material name="lidar_body"><color rgba="0.12 0.13 0.15 1.0"/></material>
+  <material name="lidar_body"><color rgba="0.14 0.15 0.17 1.0"/></material>
   <material name="lidar_cap"><color rgba="0.85 0.62 0.10 1.0"/></material>
+  <material name="lidar_optics"><color rgba="0.34 0.13 0.11 1.0"/></material>
   <material name="camera_body"><color rgba="0.16 0.17 0.19 1.0"/></material>
   <material name="camera_lens"><color rgba="0.20 0.45 0.70 1.0"/></material>
+  <material name="d455_silver"><color rgba="0.86 0.88 0.90 1.0"/></material>
+  <material name="d455_lens"><color rgba="0.08 0.36 0.56 1.0"/></material>
+  <material name="mount_white"><color rgba="0.94 0.95 0.96 1.0"/></material>
+  <material name="mount_black"><color rgba="0.07 0.08 0.10 1.0"/></material>
+  <material name="mount_alu"><color rgba="0.72 0.76 0.80 1.0"/></material>
+  <material name="mount_cast"><color rgba="0.48 0.52 0.56 1.0"/></material>
   <material name="imu_body"><color rgba="0.20 0.55 0.30 1.0"/></material>
 
   <!-- ==== Mast ============================================================ -->
@@ -67,15 +74,52 @@
 
   <!-- ==== 2D LiDAR ======================================================== -->
   <link name="laser_link">
-    <visual>
-      <geometry><cylinder radius="0.038" length="0.041"/></geometry>
-      <material name="lidar_body"/>
-    </visual>
-    <visual>
-      <origin xyz="0 0 0.0215" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.0345" length="0.006"/></geometry>
-      <material name="lidar_cap"/>
-    </visual>
+    <xacro:if value="${'$(arg vehicle)' == '3'}">
+      <!-- Slamtec RPLIDAR A2 (360-deg) exact datasheet dimensions:
+           Ø 76 mm (r = 0.038 m), total height 41 mm (base at z = -0.031, top at z = +0.010),
+           laser optical scan plane at z = 0 (31.0 mm above LiDAR base).
+           Seated directly inside cad/sensor_mount.scad circular clamp ring (ID 78 mm, H 13 mm). -->
+      <!-- Lower stationary base seated inside clamp ring (z = -0.0310 .. -0.0160) -->
+      <visual>
+        <origin xyz="0 0 -0.0235" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.038" length="0.015"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <!-- Lower rotating collar just above clamp ring (z = -0.0160 .. -0.0080) -->
+      <visual>
+        <origin xyz="0 0 -0.012" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.038" length="0.008"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <!-- Upper matte-black low-profile rounded dome (z = +0.0050 .. +0.0100, total H = 41 mm) -->
+      <visual>
+        <origin xyz="0 0 0.0065" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.0375" length="0.003"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.009" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.033" length="0.002"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <!-- Subtle matte-black embossed RPLIDAR top oval bar -->
+      <visual>
+        <origin xyz="0 0 0.0103" rpy="0 0 0"/>
+        <geometry><box size="0.028 0.009 0.0008"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="${'$(arg vehicle)' == '3'}">
+      <visual>
+        <geometry><cylinder radius="0.038" length="0.041"/></geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.0215" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.0345" length="0.006"/></geometry>
+        <material name="lidar_cap"/>
+      </visual>
+    </xacro:unless>
     <collision>
       <geometry><cylinder radius="0.038" length="0.041"/></geometry>
     </collision>
@@ -83,6 +127,62 @@
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </xacro:inertial_cylinder>
   </link>
+
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <!-- Vehicle 3 RPLIDAR A2 optical scan window + dark burgundy trim (z = -0.0080 .. +0.0050) -->
+    <link name="vehicle3_lidar_optics_link">
+      <visual>
+        <origin xyz="0 0 -0.0015" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.0372" length="0.013"/></geometry>
+        <material name="lidar_optics"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_lidar_optics_joint" type="fixed">
+      <parent link="laser_link"/>
+      <child link="vehicle3_lidar_optics_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Vehicle 3 front 2-tier 3D-printed black box mount (cad/sensor_mount.scad, 100x100x51 mm + OD 86 mm ring) -->
+    <link name="vehicle3_lidar_mount_link">
+      <visual>
+        <origin xyz="0 0 -0.0805" rpy="0 0 0"/>
+        <geometry><box size="0.100 0.100 0.003"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 -0.0325" rpy="0 0 0"/>
+        <geometry><box size="0.100 0.100 0.003"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.0485 0 -0.0565" rpy="0 0 0"/>
+        <geometry><box size="0.003 0.100 0.045"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0.0485 -0.0565" rpy="0 0 0"/>
+        <geometry><box size="0.100 0.003 0.045"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0 -0.0485 -0.0565" rpy="0 0 0"/>
+        <geometry><box size="0.100 0.003 0.045"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+      <!-- Circular LiDAR clamp ring (ID 78 / OD 86 / H 13 mm) seated on top plate -->
+      <visual>
+        <origin xyz="0 0 -0.0245" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.043" length="0.013"/></geometry>
+        <material name="mount_black"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_lidar_mount_joint" type="fixed">
+      <parent link="laser_link"/>
+      <child link="vehicle3_lidar_mount_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
 
   <xacro:if value="${'$(arg vehicle)' == '3'}">
     <joint name="laser_joint" type="fixed">
@@ -135,19 +235,152 @@
 
   <!-- ==== Front camera ==================================================== -->
   <link name="camera_link">
-    <visual>
-      <geometry><box size="0.03 0.09 0.025"/></geometry>
-      <material name="camera_body"/>
-    </visual>
-    <visual>
-      <origin xyz="0.016 0 0" rpy="0 ${pi/2} 0"/>
-      <geometry><cylinder radius="0.009" length="0.003"/></geometry>
-      <material name="camera_lens"/>
-    </visual>
+    <xacro:if value="${'$(arg vehicle)' == '3'}">
+      <!-- Intel RealSense D455 official datasheet capsule (124 x 29 x 26 mm); front glass at camera_link origin.
+           Front dark glass/lenses split into vehicle3_camera_front_link so RViz2 renders silver body + dark face. -->
+      <visual>
+        <origin xyz="-0.013 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.026 0.098 0.029"/></geometry>
+        <material name="d455_silver"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.013 0.049 0" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.013" length="0.029"/></geometry>
+        <material name="d455_silver"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.013 -0.049 0" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.013" length="0.029"/></geometry>
+        <material name="d455_silver"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="${'$(arg vehicle)' == '3'}">
+      <visual>
+        <geometry><box size="0.03 0.09 0.025"/></geometry>
+        <material name="camera_body"/>
+      </visual>
+      <visual>
+        <origin xyz="0.016 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="0.009" length="0.003"/></geometry>
+        <material name="camera_lens"/>
+      </visual>
+    </xacro:unless>
     <xacro:inertial_box mass="0.08" x="0.03" y="0.09" z="0.025">
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </xacro:inertial_box>
   </link>
+
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <!-- Vehicle 3 D455 front black glass face + top vent + USB-C plug (visual only) -->
+    <link name="vehicle3_camera_front_link">
+      <visual>
+        <origin xyz="0.0005 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.002 0.106 0.021"/></geometry>
+        <material name="camera_body"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.011 0 0.015" rpy="0 0 0"/>
+        <geometry><box size="0.003 0.088 0.002"/></geometry>
+        <material name="camera_body"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.014 -0.036 -0.024" rpy="0 0 0"/>
+        <geometry><box size="0.010 0.012 0.020"/></geometry>
+        <material name="camera_body"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_camera_front_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="vehicle3_camera_front_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <!-- Vehicle 3 rear 2020 rail + 3D-printed arch mount + cast L-bracket + hinge (visual only) -->
+  <xacro:if value="${'$(arg vehicle)' == '3'}">
+    <link name="vehicle3_rear_mount_link">
+      <!-- White 3D-printed arch mount + GoPro-style hinge -->
+      <visual>
+        <origin xyz="-0.120 0 0.357" rpy="0 0 0"/>
+        <geometry><box size="0.032 0.150 0.024"/></geometry>
+        <material name="mount_white"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.120 0.063 0.416" rpy="0 0 0"/>
+        <geometry><box size="0.032 0.024 0.094"/></geometry>
+        <material name="mount_white"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.120 -0.063 0.416" rpy="0 0 0"/>
+        <geometry><box size="0.032 0.024 0.094"/></geometry>
+        <material name="mount_white"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.120 0 0.452" rpy="0 0 0"/>
+        <geometry><box size="0.032 0.150 0.022"/></geometry>
+        <material name="mount_white"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.093 0 0.488" rpy="0 0 0"/>
+        <geometry><box size="0.020 0.022 0.020"/></geometry>
+        <material name="mount_white"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_rear_mount_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="vehicle3_rear_mount_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="vehicle3_rear_metal_link">
+      <!-- Transverse 2020 aluminum rail + corner brackets + gray cast L-bracket + M5 bolt -->
+      <visual>
+        <origin xyz="-0.120 0 0.335" rpy="0 0 0"/>
+        <geometry><box size="0.020 0.460 0.020"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.132 0.105 0.337" rpy="0 0 0"/>
+        <geometry><box size="0.018 0.020 0.018"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.132 -0.105 0.337" rpy="0 0 0"/>
+        <geometry><box size="0.018 0.020 0.018"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.118 0 0.4655" rpy="0 0 0"/>
+        <geometry><box size="0.032 0.030 0.005"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.1045 0 0.480" rpy="0 0 0"/>
+        <geometry><box size="0.005 0.030 0.034"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.118 0.013 0.478" rpy="0 0 0"/>
+        <geometry><box size="0.024 0.004 0.022"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.118 -0.013 0.478" rpy="0 0 0"/>
+        <geometry><box size="0.024 0.004 0.022"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.088 0 0.486" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="0.0035" length="0.028"/></geometry>
+        <material name="mount_cast"/>
+      </visual>
+    </link>
+    <joint name="vehicle3_rear_metal_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="vehicle3_rear_metal_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
 
   <xacro:if value="${'$(arg vehicle)' == '3'}">
     <joint name="camera_joint" type="fixed">
