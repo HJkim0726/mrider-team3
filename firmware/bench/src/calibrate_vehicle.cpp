@@ -146,6 +146,69 @@ void safeStop() {
   driveServo.writeMicroseconds(kNeutralUs);
 }
 
+// Diagnostic-only calibration request detector.
+// Never enables the relay or commands motor movement.
+void pollCalibrationRequest() {
+  enum class RequestState {
+    WaitNeutral,
+    Ready,
+    Holding,
+    WaitRelease
+  };
+
+  static RequestState state = RequestState::WaitNeutral;
+  static uint32_t holdStartedMs = 0;
+
+  const bool allowed =
+      ibus.fresh() &&
+      ibus.ch[4] <= 1200 &&
+      ibus.ch[5] <= 1200 &&
+      std::abs(static_cast<int>(ibus.ch[1]) - 1500) <= 60;
+
+  if (!allowed) {
+    state = RequestState::WaitNeutral;
+    return;
+  }
+
+  const bool neutral =
+      std::abs(static_cast<int>(ibus.ch[0]) - 1500) <= 60;
+
+  const bool left = ibus.ch[0] <= 1100;
+
+  switch (state) {
+    case RequestState::WaitNeutral:
+      if (neutral) state = RequestState::Ready;
+      break;
+
+    case RequestState::Ready:
+      if (left) {
+        holdStartedMs = millis();
+        state = RequestState::Holding;
+      }
+      break;
+
+    case RequestState::Holding:
+      if (!left) {
+        state = RequestState::WaitNeutral;
+      } else if (millis() - holdStartedMs >= 3000) {
+        state = RequestState::WaitRelease;
+        Serial.println("CAL: request armed; return CH1 to center");
+      }
+      break;
+
+    case RequestState::WaitRelease:
+      if (neutral) {
+        safeStop();
+        Serial.println("CAL: REQUEST DETECTED");
+        Serial.println("CAL: diagnostic only; motors remain OFF");
+        state = RequestState::Ready;
+      } else if (!left) {
+        // Allow normal stick travel back toward center.
+      }
+      break;
+  }
+}
+
 bool readAs5600(uint16_t & rawAngle, uint8_t & status, uint8_t & agc) {
   Wire.beginTransmission(kAs5600Addr);
   Wire.write(0x0B);
@@ -541,6 +604,7 @@ void setup() {
 
 void loop() {
   ibus.poll();
+  pollCalibrationRequest();
   if (!Serial.available()) return;
   char line[16];
   const size_t n = readLine(line, sizeof(line));
