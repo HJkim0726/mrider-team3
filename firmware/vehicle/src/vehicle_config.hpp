@@ -17,10 +17,33 @@ constexpr VehicleConfig vehicle2{};
 // BEGIN vehicle3
 constexpr VehicleConfig vehicle3 = []() {
     VehicleConfig cfg{};
-    // Measured 2026-11-29 (firmware/bench/src/kbd_drive.cpp): forward drive decreases raw QDC count.
+
+    // Provisional steering geometry.
+    // Not approved for physical actuation.
+    cfg.steering.lowCount = 3477;
+    cfg.steering.centerCount = 3618;
+    cfg.steering.highCount = 3758;
+    cfg.steering.radiansPerCount = -0.0023602f;
+
+    // Initial PID candidates.
+    cfg.steering.kp = 350.0f;
+    cfg.steering.ki = 0.0f;
+    cfg.steering.kd = 15.0f;
+    cfg.steering.maxEffortUs = 180;
+    cfg.steering.polarity = 0;
+
+    // Measured drive encoder: 5 m / 279 ticks.
     cfg.drive.encoderReverse = true;
-    // Measured rollout: 5 m / 279 ticks, repeated twice.
     cfg.drive.metersPerTick = 5.0f / 279.0f;
+
+    cfg.drive.speedLimitMps = 0.6f;
+    cfg.drive.effortUsPerMps = 200.0f;
+    cfg.drive.slewUsPerSecond = 400.0f;
+    cfg.drive.maxEffortUs = 180;
+    cfg.drive.polarity = 0;
+
+    cfg.receiverFailsafeVerified = false;
+
     return cfg;
 }();
 // END vehicle3
