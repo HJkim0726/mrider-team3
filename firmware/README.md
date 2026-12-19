@@ -67,6 +67,14 @@ Full `real.launch.py` still requires the host-side `mitt_hardware` plugin.
   metres/tick from a rollout. Use the isolated bench tests to establish motor polarity,
   bounded steering gains, and the drive speed-to-effort scale. Record these per vehicle.
   The runtime loads the flashed profile at boot.
+- `steering.effortCommand` moves the steering loop to the laptop (vehicle 3, 2026-12-19:
+  the AS5600 was not usable). The Teensy sends the motor driver the RC stick in manual, and
+  the command's steering field read as effort, -1..1 of `maxEffortUs`, in autonomous. It has
+  no angle, so it raises no encoder, at-limit or stall fault and does not center on a stale
+  command; it drops the relay at once. The topics become `/mitt/dbw/effort_command` and
+  `/mitt/dbw/teensy_status`. On the laptop, `mitt_control/scripts/marker_steering.py`
+  measures the angle from an ArUco marker, runs the PID, makes those judgments, and
+  republishes `/mitt/dbw/status` for `mitt_hardware`.
 - CH1 and CH2 are steering and throttle, with positive stick displacement mapped to
   positive joint angle and forward speed. CH5 is the wired MUX select. CH6 is a
   three-position switch at nominal 1000 (kill), 1500 (manual) and 2000 µs (autonomous).

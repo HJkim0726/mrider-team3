@@ -24,6 +24,13 @@ constexpr VehicleConfig vehicle3 = []() {
     cfg.steering.centerCount = 3618;
     cfg.steering.highCount = 3758;
     cfg.steering.radiansPerCount = -0.0023602f;
+    // The AS5600 is not trusted (2026-12-19 sweep: left 3460, center 3556, right 3524).
+    // Steering is judged on the laptop instead; the Teensy reports it as always healthy.
+    cfg.steering.angleAlwaysOk = true;
+    // The laptop runs the steering PID on the ArUco marker angle and sends effort, -1..1 of
+    // maxEffortUs (ros2_ws/src/mitt_control/scripts/marker_steering.py). The PID gains below
+    // are unused in this mode but still validated.
+    cfg.steering.effortCommand = true;
 
     // Initial PID candidates.
     cfg.steering.kp = 350.0f;

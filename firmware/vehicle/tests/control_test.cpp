@@ -259,6 +259,94 @@ void lowSpeedTickIntervalAndZeroDecay() {
     for (int i = 0; i < 85; ++i) stopped = rig.step(5000);
     assert(stopped.feedback.wheelSpeedMps == 0.0f);
 }
+
+void angleAlwaysOkIgnoresSteeringFaults() {
+    auto config = testConfig();
+    config.steering.angleAlwaysOk = true;
+    constexpr uint16_t steeringFaults = encoder | atLimit | stall;
+
+    // Arms and stays armed with no angle reading at all, reported as NaN.
+    Rig rig(config);
+    rig.input.board.angleValid = false;
+    rig.input.board.rawAngle = 0;
+    const auto armed = rig.arm();
+    assert(armed.feedback.mode == Mode::manual && armed.actuation.relayEnabled);
+    assert(!(armed.feedback.faults & steeringFaults));
+    assert(std::isnan(armed.feedback.steeringRad));
+
+    // A valid reading is still reported. Out of range or at the end: no fault either.
+    rig.input.board.angleValid = true;
+    rig.input.board.rawAngle = 2100;
+    assert(std::abs(rig.step().feedback.steeringRad - 0.1f) < 1e-4f);
+    const uint16_t edgeAndBeyond[] = {2400, 3000};
+    for (const uint16_t raw : edgeAndBeyond) {
+        rig.input.board.rawAngle = raw;
+        const auto out = rig.step();
+        assert(out.feedback.mode == Mode::manual && !(out.feedback.faults & steeringFaults));
+    }
+
+    // Effort against an angle that never moves: no stall, and drive is not cut.
+    rig.input.board.rawAngle = 2000;
+    rig.autonomous(0.25f, 0.5f);
+    ControlResult out{};
+    for (int i = 0; i < 140; ++i) {
+        rig.input.command.receivedUs = rig.input.nowUs;
+        out = rig.step();
+    }
+    assert(out.feedback.mode == Mode::autonomous);
+    assert(out.actuation.steeringPulseUs > neutralUs && out.actuation.drivePulseUs > neutralUs);
+    assert(!(out.feedback.faults & steeringFaults));
+}
+
+void effortCommandPassesThrough() {
+    auto config = testConfig(); // maxEffortUs 150, polarity 1
+    config.steering.effortCommand = true;
+    constexpr uint16_t steeringFaults = encoder | atLimit | stall;
+
+    // No angle sensor needed, and none implied by angleAlwaysOk being left false.
+    Rig rig(config);
+    rig.input.board.angleValid = false;
+    const auto armed = rig.arm();
+    assert(armed.feedback.mode == Mode::manual && armed.actuation.relayEnabled);
+    assert(armed.actuation.steeringPulseUs == neutralUs);
+    assert(!(armed.feedback.faults & steeringFaults));
+    assert(std::isnan(armed.feedback.steeringSetpointRad));
+
+    // Manual: the stick is the effort.
+    rig.input.board.rc.steering = 1.0f;
+    assert(rig.step().actuation.steeringPulseUs == neutralUs + 150);
+    rig.input.board.rc.steering = -1.0f;
+    assert(rig.step().actuation.steeringPulseUs == neutralUs - 150);
+    rig.input.board.rc.steering = 0;
+    assert(rig.step().actuation.steeringPulseUs == neutralUs);
+
+    // Autonomous: the command's steering field is normalized effort, clamped to -1..1.
+    auto out = rig.autonomous(0.5f, 0.5f);
+    assert(out.feedback.mode == Mode::autonomous && out.actuation.steeringPulseUs == neutralUs + 75);
+    rig.input.command = {-3.0f, 0.5f, rig.input.nowUs, true};
+    for (int i = 0; i < 140; ++i) { // well past the stall timeout, against an angle that never moves
+        rig.input.command.receivedUs = rig.input.nowUs;
+        out = rig.step();
+    }
+    assert(out.feedback.mode == Mode::autonomous);
+    assert(out.actuation.steeringPulseUs == neutralUs - 150 && out.actuation.drivePulseUs > neutralUs);
+    assert(!(out.feedback.faults & steeringFaults));
+
+    // Polarity still applies.
+    config.steering.polarity = -1;
+    Rig reversed(config);
+    reversed.input.board.angleValid = false;
+    assert(reversed.arm().feedback.mode == Mode::manual);
+    reversed.input.board.rc.steering = 1.0f;
+    assert(reversed.step().actuation.steeringPulseUs == neutralUs - 150);
+
+    // Stale command: the relay drops at once. There is no angle to center on, even if the
+    // untrusted sensor reads far off center.
+    rig.input.board.rawAngle = 2300;
+    const auto stale = rig.step(commandTimeoutUs + controlPeriodUs);
+    neutral(stale);
+    assert(stale.feedback.faults & staleCommand);
+}
 } // namespace
 
 int main() {
@@ -272,4 +360,6 @@ int main() {
     finiteGainsKeepSteeringEffortBounded();
     counterRollover();
     lowSpeedTickIntervalAndZeroDecay();
+    angleAlwaysOkIgnoresSteeringFaults();
+    effortCommandPassesThrough();
 }

@@ -27,6 +27,18 @@ struct SteeringConfig {
     float kd = 0;
     int maxEffortUs = 0;
     int polarity = 0;
+    // No trusted angle sensor: report steering as always healthy. No encoder, at-limit or
+    // stall faults, and arming does not need a valid angle. steeringRad still carries the
+    // AS5600 reading when one is valid, NaN otherwise. The steering PID is unchanged and runs
+    // on the AS5600 reading, which is meaningless when the read fails.
+    bool angleAlwaysOk = false;
+    // The laptop closes the steering loop (vehicle 3: ArUco marker angle, mitt_control
+    // marker_steering.py). The Teensy passes effort straight to the motor driver: in manual
+    // the RC stick, in autonomous the command's steering field read as normalized effort,
+    // -1..1 of maxEffortUs. Implies angleAlwaysOk. The ROS topics become
+    // /mitt/dbw/effort_command and /mitt/dbw/teensy_status, so a laptop that still sends
+    // angles cannot reach a Teensy that reads them as effort.
+    bool effortCommand = false;
 };
 
 struct DriveConfig {

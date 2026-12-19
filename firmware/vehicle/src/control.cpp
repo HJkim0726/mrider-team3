@@ -185,6 +185,8 @@ ControlResult Controller::step(const ControlInput &in) {
     feedback.steeringRad = angleOk ? angle : std::numeric_limits<float>::quiet_NaN();
     haveAngle = angleOk;
     lastAngle = angle;
+    const bool angleIgnored = steering.angleAlwaysOk || steering.effortCommand;
+    const bool steeringOk = angleIgnored || angleOk;
 
     if (board.senseLive && !senseWasLive) senseRaisedUs = now;
     senseWasLive = board.senseLive;
@@ -201,17 +203,19 @@ ControlResult Controller::step(const ControlInput &in) {
 
     if (!board.senseLive) feedback.faults |= estopInput;
     if (!calibrated) feedback.faults |= calibrationMissing;
-    if (!board.angleValid || (calibrated && !angleOk)) feedback.faults |= encoder;
+    if (!angleIgnored && (!board.angleValid || (calibrated && !angleOk))) {
+        feedback.faults |= encoder;
+    }
     if (!rcOk) feedback.faults |= rcLoss;
     if (!in.timingOk) feedback.faults |= controlTiming;
     if (mode != Mode::estop || centering || bypass) {
         latchedFaults |= feedback.faults & (encoder | rcLoss | controlTiming);
     }
 
-    if (!powerReady || !rcOk || !in.timingOk || !calibrated || !angleOk || rcKill) {
+    if (!powerReady || !rcOk || !in.timingOk || !calibrated || !steeringOk || rcKill) {
         bypass = false;
         stop(false, now);
-        armPrimed = powerReady && rcOk && in.timingOk && calibrated && angleOk && rcKill &&
+        armPrimed = powerReady && rcOk && in.timingOk && calibrated && steeringOk && rcKill &&
                     rc.mux == Mux::master && sticksNeutral;
     } else if (rc.mux == Mux::slave) {
         // CH5 switches the hardware MUX. Preserve its DBW path only if it was armed.
@@ -248,7 +252,8 @@ ControlResult Controller::step(const ControlInput &in) {
         }
     }
 
-    if (centering && (now - centerStartedUs >= centerTimeoutUs ||
+    // With effort commands there is no angle to center on: release the relay at once.
+    if (centering && (steering.effortCommand || now - centerStartedUs >= centerTimeoutUs ||
                       std::abs(angle) <= centerTolerance || stalled)) {
         centering = false;
         resetEffort();
@@ -257,17 +262,31 @@ ControlResult Controller::step(const ControlInput &in) {
     feedback.mode = mode;
     feedback.faults |= latchedFaults;
     actuation.relayEnabled = bypass || mode != Mode::estop || centering;
-    if (angleOk && (angle <= leftLimit || angle >= rightLimit)) feedback.faults |= atLimit;
+    if (!angleIgnored && angleOk && (angle <= leftLimit || angle >= rightLimit)) {
+        feedback.faults |= atLimit;
+    }
     if (bypass || (mode == Mode::estop && !centering)) {
         if (stalled) feedback.faults |= stall;
         return result;
     }
 
-    if (mode == Mode::manual) feedback.steeringSetpointRad = rcSteer * maxSteeringRad;
-    if (mode == Mode::autonomous) feedback.steeringSetpointRad = in.command.steeringRad;
-    feedback.steeringSetpointRad = std::clamp(feedback.steeringSetpointRad, leftLimit, rightLimit);
-    float effort = steeringEffort(feedback.steeringSetpointRad, angle, rate, dt);
-    if (stalled && sign(effort) == stallDirection) {
+    float effort = 0;
+    if (steering.effortCommand) {
+        // The laptop closes the loop. Pass the demand straight to the motor driver.
+        const float demand = mode == Mode::autonomous
+            ? std::clamp(in.command.steeringRad, -1.0f, 1.0f) : rcSteer;
+        feedback.steeringSetpointRad = std::numeric_limits<float>::quiet_NaN();
+        effort = demand * steering.maxEffortUs;
+    } else {
+        if (mode == Mode::manual) feedback.steeringSetpointRad = rcSteer * maxSteeringRad;
+        if (mode == Mode::autonomous) feedback.steeringSetpointRad = in.command.steeringRad;
+        feedback.steeringSetpointRad =
+            std::clamp(feedback.steeringSetpointRad, leftLimit, rightLimit);
+        effort = steeringEffort(feedback.steeringSetpointRad, angle, rate, dt);
+    }
+    if (angleIgnored) {
+        stallTracking = false; // stall is judged from the angle, which is not trusted here
+    } else if (stalled && sign(effort) == stallDirection) {
         effort = 0;
         integral = 0;
     } else if (effort != 0) {

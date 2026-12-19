@@ -32,6 +32,12 @@ constexpr uint32_t statusPeriodUs = 16667; // scheduling headroom above the 50 H
 constexpr uint32_t pingPeriodUs = 250000;
 constexpr uint32_t syncPeriodUs = 30000000;
 constexpr int64_t nsPerSecond = 1000000000;
+// With effort commands the laptop's marker_steering node sits between mitt_hardware and the
+// Teensy (control.hpp, SteeringConfig::effortCommand), so both DBW topics move.
+constexpr bool effortCommand = vehicleConfig.steering.effortCommand;
+constexpr const char *commandTopic =
+    effortCommand ? "/mitt/dbw/effort_command" : "/mitt/dbw/command";
+constexpr const char *statusTopic = effortCommand ? "/mitt/dbw/teensy_status" : "/mitt/dbw/status";
 
 static_assert(int(Mode::estop) == mitt_msgs__msg__DbwStatus__MODE_ESTOP &&
               int(Mode::manual) == mitt_msgs__msg__DbwStatus__MODE_MANUAL_RC &&
@@ -112,13 +118,13 @@ bool connect() {
     qos.depth = 1;
     if (rclc_subscription_init(&commandSub, &node,
             ROSIDL_GET_MSG_TYPE_SUPPORT(mitt_msgs, msg, DbwCommand),
-            "/mitt/dbw/command", &qos) != RCL_RET_OK) return false;
+            commandTopic, &qos) != RCL_RET_OK) return false;
     entities = Entities::subscriber;
 
     statusPub = rcl_get_zero_initialized_publisher();
     if (rclc_publisher_init_best_effort(&statusPub, &node,
             ROSIDL_GET_MSG_TYPE_SUPPORT(mitt_msgs, msg, DbwStatus),
-            "/mitt/dbw/status") != RCL_RET_OK) return false;
+            statusTopic) != RCL_RET_OK) return false;
     entities = Entities::statusPublisher;
 
     imuPub = rcl_get_zero_initialized_publisher();
