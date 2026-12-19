@@ -42,7 +42,8 @@ from cv_bridge import CvBridge
 from geometry_msgs.msg import PoseStamped, TransformStamped
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import (
+    HistoryPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data)
 from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import Bool, Float32
 from tf2_ros import TransformBroadcaster
@@ -144,8 +145,14 @@ class ArucoDetector(Node):
 
         self.create_subscription(
             CameraInfo, info_topic, self.on_camera_info, qos_profile_sensor_data)
-        self.create_subscription(
-            Image, image_topic, self.on_image, qos_profile_sensor_data)
+        # Reliable, keep only the newest frame. Best effort lost most 1280x720 frames
+        # (2.7 MB each): 9.8 of 30 per second arrived, with gaps up to 0.47 s, while
+        # reliable depth 1 got 29.9 with none (measured 2026-12-19). The steering loop
+        # (mitt_control marker_steering) stops at 0.3 s without a marker pose. Needs a
+        # reliable publisher, which the RealSense driver is by default.
+        image_qos = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST,
+                               reliability=ReliabilityPolicy.RELIABLE)
+        self.create_subscription(Image, image_topic, self.on_image, image_qos)
 
         self.get_logger().info(
             f"looking for {dict_name} id {self.target_id} "
