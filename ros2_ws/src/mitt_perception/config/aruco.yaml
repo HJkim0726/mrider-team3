@@ -1,0 +1,11 @@
+aruco_detector:
+  ros__parameters:
+    image_topic: /camera/camera/color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    dictionary: DICT_4X4_50
+    target_id: 1
+    # Edge length of the black square (not the white border), metres.
+    # MEASURE THE PRINTED MARKER: distance scales linearly with this value.
+    marker_length: 0.080
+    publish_tf: true
+    publish_debug_image: true
