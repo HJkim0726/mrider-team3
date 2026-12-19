@@ -182,15 +182,23 @@ def test_vehicle3_sensor_extrinsics_match_measured_config():
     assert root.find("link[@name='mast_link']") is None
 
     mount = s['sensor_mount']
-    for joint_name, key in (('laser_joint', 'lidar'), ('camera_joint', 'camera')):
-        part = s[key]
-        joint = root.find(f"joint[@name='{joint_name}']")
-        assert joint.find('parent').get('link') == 'base_link'
-        origin = joint.find('origin')
-        assert [float(v) for v in origin.get('xyz').split()] == pytest.approx([
-            d['wheelbase'] + mount['x_from_front_axle'] + part['x_from_mount_rear'],
-            mount['y'] + part['y'],
-            d['wheel_radius'] + mount['z_above_front_axle'] + part['z_from_mount_bottom'],
-        ], abs=TOL)
-        assert [float(v) for v in origin.get('rpy').split()] == pytest.approx(
-            [part['roll'], part['pitch'], part['yaw']], abs=TOL)
+    lidar = s['lidar']
+    laser_joint = root.find("joint[@name='laser_joint']")
+    assert laser_joint.find('parent').get('link') == 'base_link'
+    laser_origin = laser_joint.find('origin')
+    assert [float(v) for v in laser_origin.get('xyz').split()] == pytest.approx([
+        d['wheelbase'] + mount['x_from_front_axle'] + lidar['x_from_mount_rear'],
+        mount['y'] + lidar['y'],
+        d['wheel_radius'] + mount['z_above_front_axle'] + lidar['z_from_mount_bottom'],
+    ], abs=TOL)
+    assert [float(v) for v in laser_origin.get('rpy').split()] == pytest.approx(
+        [lidar['roll'], lidar['pitch'], lidar['yaw']], abs=TOL)
+
+    cam = s['camera']
+    cam_joint = root.find("joint[@name='camera_joint']")
+    assert cam_joint.find('parent').get('link') == 'base_link'
+    cam_origin = cam_joint.find('origin')
+    assert [float(v) for v in cam_origin.get('xyz').split()] == pytest.approx(
+        [cam['x'], cam['y'], d['wheel_radius'] + cam['z_above_rear_axle']], abs=TOL)
+    assert [float(v) for v in cam_origin.get('rpy').split()] == pytest.approx(
+        [cam['roll'], cam['pitch'], cam['yaw']], abs=TOL)

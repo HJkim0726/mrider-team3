@@ -154,7 +154,7 @@
       <parent link="base_link"/>
       <child link="camera_link"/>
       <origin
-        xyz="${wb + v3_sensors['sensor_mount']['x_from_front_axle'] + v3_sensors['camera']['x_from_mount_rear']} ${v3_sensors['sensor_mount']['y'] + v3_sensors['camera']['y']} ${wheel_rr + v3_sensors['sensor_mount']['z_above_front_axle'] + v3_sensors['camera']['z_from_mount_bottom']}"
+        xyz="${v3_sensors['camera']['x']} ${v3_sensors['camera']['y']} ${wheel_rr + v3_sensors['camera']['z_above_rear_axle']}"
         rpy="${v3_sensors['camera']['roll']} ${v3_sensors['camera']['pitch']} ${v3_sensors['camera']['yaw']}"/>
     </joint>
   </xacro:if>
