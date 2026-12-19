@@ -2,12 +2,14 @@
 #include "imu.hpp"
 #include "ros.hpp"
 #include "vehicle_config.hpp"
+#include "calibration_loader.hpp"
 
 #include <Arduino.h>
 
 namespace {
 mitt::Controller controller(mitt::vehicleConfig);
 IntervalTimer controlTimer;
+mitt::CalibrationBootInfo calibrationBoot;
 
 mitt::Command latestCommand;
 struct FeedbackSnapshot {
@@ -29,6 +31,7 @@ void controlTick() {
 
 void setup() {
     mitt::startBoard();
+    calibrationBoot = mitt::readCalibrationStorage();
     controlTimer.priority(64);
     controlTimer.begin(controlTick, mitt::controlPeriodUs);
     mitt::startRos();

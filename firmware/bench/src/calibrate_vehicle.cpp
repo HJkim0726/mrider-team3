@@ -25,6 +25,9 @@
 
 #include "cal_math.hpp"
 #include "steering_auto_cal.hpp"
+#include "cal_storage.hpp"
+#include "auto_steering.hpp"
+#include <EEPROM.h>
 
 #include <Arduino.h>
 #include <QuadEncoder.h>
@@ -151,6 +154,8 @@ void safeStop() {
 // Never enables the relay or commands motor movement.
 // Dry-run only: synthetic samples, no actuator output.
 // Never copies simulated results into the vehicle calibration.
+void startSteeringSimulation();
+
 void runAutoCalibrationDryRun() {
   safeStop();
 
@@ -251,6 +256,7 @@ void pollCalibrationRequest() {
         Serial.println("CAL: REQUEST DETECTED");
         Serial.println("CAL: diagnostic only; motors remain OFF");
         runAutoCalibrationDryRun();
+        startSteeringSimulation();
         state = RequestState::Ready;
       } else if (!left) {
         // Allow normal stick travel back toward center.
@@ -280,6 +286,195 @@ bool readAs5600(uint16_t & rawAngle, uint8_t & status, uint8_t & agc) {
   if (Wire.requestFrom(kAs5600Addr, static_cast<uint8_t>(1)) != 1) return false;
   agc = Wire.read();
   return (status & 0x38) == 0x20;
+}
+
+
+// Real-sensor calibration with physical motor power disconnected.
+// Captures operator-positioned wheels without energizing actuators.
+
+bool calibrationSafetyOk() {
+  return ibus.fresh() &&
+         digitalReadFast(kPinSense) &&
+         ibus.ch[4] <= 1200 &&
+         ibus.ch[5] <= 1200 &&
+         std::abs(static_cast<int>(ibus.ch[1]) - 1500) <= 60;
+}
+
+bool captureStableSteering(uint16_t & result) {
+  constexpr unsigned sampleCount = 20;
+  constexpr uint16_t maxSpread = 10;
+
+  uint32_t sum = 0;
+  uint16_t low = 4095;
+  uint16_t high = 0;
+
+  for (unsigned i = 0; i < sampleCount; ++i) {
+    safeStop();
+    ibus.poll();
+
+    if (!calibrationSafetyOk()) {
+      Serial.println("REAL CAL: safety condition lost");
+      return false;
+    }
+
+    uint16_t raw = 0;
+    uint8_t status = 0;
+    uint8_t agc = 0;
+
+    if (!readAs5600(raw, status, agc)) {
+      Serial.printf(
+          "REAL CAL: invalid sensor raw=%u status=0x%02X agc=%u\n",
+          raw, status, agc);
+      return false;
+    }
+
+    sum += raw;
+    if (raw < low) low = raw;
+    if (raw > high) high = raw;
+
+    delay(10);
+  }
+
+  ibus.poll();
+  if (!calibrationSafetyOk()) return false;
+
+  if (high - low > maxSpread) {
+    Serial.println("REAL CAL: unstable samples");
+    return false;
+  }
+
+  result = static_cast<uint16_t>(
+      (sum + sampleCount / 2) / sampleCount);
+
+  Serial.printf(
+      "REAL CAL: captured=%u spread=%u\n",
+      result, high - low);
+
+  return true;
+}
+
+bool waitCalibrationPosition(const char * position) {
+  Serial.printf(
+      "REAL CAL: place wheels at %s; press Enter (q to abort)\n",
+      position);
+
+  const uint32_t started = millis();
+
+  while (millis() - started < 30000) {
+    safeStop();
+    ibus.poll();
+
+    if (!calibrationSafetyOk()) {
+      Serial.println("REAL CAL: safety condition lost");
+      return false;
+    }
+
+    uint16_t raw = 0;
+    uint8_t status = 0;
+    uint8_t agc = 0;
+
+    if (!readAs5600(raw, status, agc)) {
+      Serial.printf(
+          "REAL CAL: invalid sensor status=0x%02X agc=%u\n",
+          status, agc);
+      return false;
+    }
+
+    if (Serial.available()) {
+      const char c = static_cast<char>(Serial.read());
+
+      if (c == 'q' || c == 'Q') return false;
+      if (c == '\n') return true;
+    }
+
+    delay(5);
+  }
+
+  Serial.println("REAL CAL: position timeout");
+  return false;
+}
+
+void runRealSteeringCalibration(float leftDeg, float rightDeg) {
+  safeStop();
+  ibus.poll();
+
+  Serial.println("REAL CAL: START (MOTORS OFF)");
+
+  if (!calibrationSafetyOk()) {
+    Serial.println("REAL CAL: BLOCKED by safety conditions");
+    return;
+  }
+
+  uint16_t raw = 0;
+  uint8_t status = 0;
+  uint8_t agc = 0;
+
+  if (!readAs5600(raw, status, agc)) {
+    Serial.printf(
+        "REAL CAL: BLOCKED sensor status=0x%02X agc=%u\n",
+        status, agc);
+    return;
+  }
+
+  mitt_cal::SteeringAutoCal sequence;
+  sequence.start(leftDeg, rightDeg);
+
+  const char * positions[] = {
+      "LEFT", "CENTER", "RIGHT", "CENTER"
+  };
+
+  for (unsigned cycle = 0; cycle < 3; ++cycle) {
+    Serial.printf("REAL CAL: cycle %u/3\n", cycle + 1);
+
+    for (unsigned pos = 0; pos < 4; ++pos) {
+      uint16_t sample = 0;
+
+      if (!waitCalibrationPosition(positions[pos]) ||
+          !captureStableSteering(sample)) {
+        sequence.abort();
+        safeStop();
+        Serial.println("REAL CAL: ABORTED; previous calibration preserved");
+        return;
+      }
+
+      sequence.capture(sample, true);
+
+      if (sequence.state() == mitt_cal::AutoCalState::Failed) {
+        safeStop();
+        Serial.println("REAL CAL: validation failed");
+        return;
+      }
+    }
+  }
+
+  safeStop();
+  ibus.poll();
+
+  if (!calibrationSafetyOk() ||
+      !readAs5600(raw, status, agc)) {
+    Serial.println("REAL CAL: final safety check failed");
+    return;
+  }
+
+  const auto & result = sequence.result();
+
+  if (!result.ok) {
+    Serial.println("REAL CAL: FAILED");
+    return;
+  }
+
+  cal.steering = result;
+  cal.leftDeg = leftDeg;
+  cal.rightDeg = rightDeg;
+
+  Serial.printf(
+      "REAL CAL: PASS low=%u center=%u high=%u rad/count=%.7f\n",
+      result.lowCount,
+      result.centerCount,
+      result.highCount,
+      result.radiansPerCount);
+
+  Serial.println("REAL CAL: result stored in RAM only");
 }
 
 bool probeI2c(TwoWire & bus, uint8_t addr) {
@@ -329,6 +524,272 @@ void waitEnter(const char * prompt) {
   readLine(line, sizeof(line));
 }
 
+
+// Development-only EEPROM storage.
+// Stored records must never authorize motor actuation.
+
+constexpr int kCalEepromAddress = 0;
+
+bool calibrationStorageAvailable() {
+  return EEPROM.length() >=
+      kCalEepromAddress + sizeof(mitt_cal::CalibrationRecord);
+}
+
+bool readStoredCalibration(mitt_cal::CalibrationRecord & record) {
+  if (!calibrationStorageAvailable()) return false;
+
+  EEPROM.get(kCalEepromAddress, record);
+
+  return mitt_cal::validateCalibration(
+      record, cal.vehicleNumber);
+}
+
+void printStoredCalibration() {
+  safeStop();
+
+  mitt_cal::CalibrationRecord record{};
+
+  if (!readStoredCalibration(record)) {
+    Serial.println("EEPROM: EMPTY OR INVALID");
+    return;
+  }
+
+  const auto result = mitt_cal::computeSteeringCal(
+      record.leftRaw,
+      record.centerRaw,
+      record.rightRaw,
+      record.leftDeg,
+      record.rightDeg);
+
+  Serial.println("EEPROM: VALID DEVELOPMENT RECORD");
+  Serial.printf("  vehicle=%u version=%u\n",
+      record.vehicle, record.version);
+
+  Serial.printf("  low=%u center=%u high=%u\n",
+      result.lowCount,
+      result.centerCount,
+      result.highCount);
+
+  Serial.printf("  leftDeg=%.2f rightDeg=%.2f\n",
+      record.leftDeg, record.rightDeg);
+
+  Serial.printf("  rad/count=%.7f\n",
+      result.radiansPerCount);
+
+  Serial.printf("  CRC=0x%08lX\n",
+      static_cast<unsigned long>(record.crc));
+
+  Serial.println("  actuationApproved=NO");
+}
+
+void saveDevelopmentCalibration() {
+  safeStop();
+
+  if (cal.vehicleNumber != 3) {
+    Serial.println("EEPROM: BLOCKED vehicle mismatch");
+    return;
+  }
+
+  if (!calibrationStorageAvailable()) {
+    Serial.println("EEPROM: insufficient capacity");
+    return;
+  }
+
+  const auto record = mitt_cal::developmentCalibration();
+
+  if (!mitt_cal::validateCalibration(record, 3)) {
+    Serial.println("EEPROM: invalid source record");
+    return;
+  }
+
+  mitt_cal::CalibrationRecord existing{};
+  EEPROM.get(kCalEepromAddress, existing);
+
+  if (std::memcmp(&existing, &record, sizeof(record)) == 0) {
+    Serial.println("EEPROM: unchanged; write skipped");
+    return;
+  }
+
+  // Do not overwrite unknown or corrupted non-empty records.
+  const auto * bytes =
+      reinterpret_cast<const uint8_t*>(&existing);
+
+  bool empty = true;
+
+  for (size_t i = 0; i < sizeof(existing); ++i) {
+    if (bytes[i] != 0xFF) empty = false;
+  }
+
+  if (!empty &&
+      !mitt_cal::validateCalibration(existing, 3)) {
+    Serial.println("EEPROM: BLOCKED unknown existing data");
+    return;
+  }
+
+  EEPROM.put(kCalEepromAddress, record);
+
+  mitt_cal::CalibrationRecord verify{};
+  EEPROM.get(kCalEepromAddress, verify);
+
+  if (!mitt_cal::validateCalibration(verify, 3) ||
+      std::memcmp(&verify, &record, sizeof(record)) != 0) {
+    Serial.println("EEPROM: WRITE VERIFICATION FAILED");
+    return;
+  }
+
+  Serial.println("EEPROM: SAVE PASS");
+  printStoredCalibration();
+}
+
+void loadDevelopmentCalibration() {
+  safeStop();
+
+  mitt_cal::CalibrationRecord record{};
+
+  if (!readStoredCalibration(record)) {
+    Serial.println("EEPROM: LOAD FAILED");
+    return;
+  }
+
+  Serial.println("EEPROM: LOAD PASS");
+  printStoredCalibration();
+
+  // Intentionally do not modify cal.steering.
+  Serial.println("EEPROM: development data only");
+}
+
+
+// Non-blocking closed-loop steering simulation.
+// No simulated PWM is sent to physical actuators.
+
+mitt_cal::AutoSteering simController;
+uint16_t simRaw = 0;
+uint32_t simLastTick = 0;
+uint32_t simLastPrint = 0;
+
+bool simulationRcOk() {
+  return ibus.fresh() &&
+         ibus.ch[4] <= 1200 &&
+         ibus.ch[5] <= 1200 &&
+         std::abs(static_cast<int>(ibus.ch[0]) - 1500) <= 60 &&
+         std::abs(static_cast<int>(ibus.ch[1]) - 1500) <= 60;
+}
+
+void startSteeringSimulation() {
+  safeStop();
+  ibus.poll();
+
+  if (simController.active()) return;
+
+  if (!simulationRcOk() ||
+      !digitalReadFast(kPinSense)) {
+    Serial.println("SIM: BLOCKED safety conditions");
+    return;
+  }
+
+  mitt_cal::CalibrationRecord record{};
+
+  if (!readStoredCalibration(record)) {
+    Serial.println("SIM: BLOCKED invalid EEPROM record");
+    return;
+  }
+
+  const uint32_t now = millis();
+
+  if (!simController.start(record, now)) {
+    Serial.println("SIM: START FAILED");
+    return;
+  }
+
+  simRaw = record.centerRaw;
+  simLastTick = now;
+  simLastPrint = now;
+
+  Serial.println("SIM: CLOSED LOOP START");
+  Serial.println("SIM: virtual motor only; relay OFF");
+  Serial.println("SIM: change RC switch or press q to abort");
+}
+
+void pollSteeringSimulation() {
+  if (!simController.active()) return;
+
+  safeStop();
+
+  const uint32_t now = millis();
+
+  if (!simulationRcOk() ||
+      !digitalReadFast(kPinSense)) {
+    simController.abort();
+    Serial.println("SIM: ABORTED safety condition lost");
+    return;
+  }
+
+  if (now - simLastTick > 100) {
+    simController.abort();
+    Serial.println("SIM: ABORTED control timing");
+    return;
+  }
+
+  if (now - simLastTick < 10) return;
+
+  simLastTick = now;
+
+  mitt_cal::SweepInput in{};
+
+  in.nowMs = now;
+  in.raw = simRaw;
+
+  // Synthetic sensor and virtual enable only.
+  // Physical CH6 remains KILL throughout simulation.
+  in.sensorValid = true;
+  in.autoEnabled = true;
+
+  in.rcFresh = ibus.fresh();
+  in.senseLive = digitalReadFast(kPinSense);
+  in.master = ibus.ch[4] <= 1200;
+
+  in.throttleNeutral =
+      std::abs(static_cast<int>(ibus.ch[1]) - 1500) <= 60;
+
+  const auto out = simController.update(in);
+
+  const int effort = out.simulatedPulseUs - 1500;
+
+  int movement = effort / 8;
+
+  if (movement == 0 && effort != 0) {
+    movement = effort > 0 ? 1 : -1;
+  }
+
+  simRaw = static_cast<uint16_t>(
+      static_cast<int>(simRaw) + movement);
+
+  if (now - simLastPrint >= 250) {
+    simLastPrint = now;
+
+    Serial.printf(
+        "SIM: cycle=%u/3 state=%d raw=%u target=%u virtualPWM=%d\n",
+        simController.cycle(),
+        static_cast<int>(out.state),
+        simRaw,
+        out.targetRaw,
+        out.simulatedPulseUs);
+  }
+
+  if (out.state == mitt_cal::SweepState::Done) {
+    safeStop();
+    Serial.printf("SIM: COMPLETE cycles=%u finalRaw=%u\n",
+        simController.cycle(), simRaw);
+    Serial.println("SIM: motors OFF; EEPROM unchanged");
+  }
+
+  if (out.state == mitt_cal::SweepState::Fault) {
+    safeStop();
+    Serial.printf("SIM: FAULT %s\n",
+        out.fault ? out.fault : "unknown");
+  }
+}
+
 void printMenu() {
   Serial.println(F("============================================================"));
   Serial.printf("MRider Calibration Wizard (vehicle %d)  [Relay=OFF, PWM=1500]\n", cal.vehicleNumber);
@@ -339,6 +800,11 @@ void printMenu() {
   Serial.println(F("  5 : Actuator polarity & effort probe (WHEELS OFF ONLY)"));
   Serial.println(F("  p : Print ready-to-paste VehicleConfig for vehicle_config.hpp"));
   Serial.println(F("  v : Set vehicle number (1, 2, 3, or 88)"));
+  Serial.println(F("  6 : Repeated real steering calibration (MOTORS OFF)"));
+  Serial.println(F("  7 : Save development calibration to EEPROM"));
+  Serial.println(F("  8 : Load development calibration from EEPROM"));
+  Serial.println(F("  9 : Inspect EEPROM calibration"));
+  Serial.println(F("  s : Closed-loop steering simulation"));
   Serial.println(F("  h : Show this menu"));
   Serial.println(F("============================================================"));
 }
@@ -649,11 +1115,29 @@ void setup() {
   const uint32_t t0 = millis();
   while (!Serial && (millis() - t0) < 4000) {
   }
+  printStoredCalibration();
   printMenu();
 }
 
 void loop() {
   ibus.poll();
+
+  if (simController.active()) {
+    if (Serial.available()) {
+      const char c = static_cast<char>(Serial.read());
+
+      if (c == 'q' || c == 'Q') {
+        simController.abort();
+        safeStop();
+        Serial.println("SIM: operator abort");
+        return;
+      }
+    }
+
+    pollSteeringSimulation();
+    return;
+  }
+
   pollCalibrationRequest();
   if (!Serial.available()) return;
   char line[16];
@@ -665,7 +1149,30 @@ void loop() {
     case '2': step2SteeringCal(); break;
     case '3': step3DriveRollout(); break;
     case '4': step4FailsafeCheck(); break;
-    case '5': step5ActuatorProbe(); break;
+    case '5':
+      safeStop();
+      Serial.println("BLOCKED: actuator probe pending safety validation");
+      break;
+    case '6': {
+      safeStop();
+      const float left = promptFloat(
+          "Measured LEFT road-wheel angle (deg)", 0.0f);
+      const float right = promptFloat(
+          "Measured RIGHT road-wheel angle (deg)", 0.0f);
+
+      if (left <= 0.0f || left > 45.0f ||
+          right <= 0.0f || right > 45.0f) {
+        Serial.println("REAL CAL: invalid measured angles");
+        break;
+      }
+
+      runRealSteeringCalibration(left, right);
+      break;
+    }
+    case '7': saveDevelopmentCalibration(); break;
+    case '8': loadDevelopmentCalibration(); break;
+    case '9': printStoredCalibration(); break;
+    case 's': case 'S': startSteeringSimulation(); break;
     case 'p': case 'P': printVehicleConfigSnippet(); break;
     case 'v': case 'V': setVehicleNumber(); break;
     case 'h': case 'H': default: printMenu(); break;
