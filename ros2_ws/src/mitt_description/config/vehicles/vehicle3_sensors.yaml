@@ -21,7 +21,7 @@ imu:
   yaw: 0.0                  # rad
 
 sensor_mount:
-  # Combined camera + LiDAR box mount (cad/sensor_mount.scad, 100 x 100 mm base).
+  # Front LiDAR box mount (cad/sensor_mount.scad, 100 x 100 mm base).
   # Mounted on the flat Land Rover Defender bonnet (~300 mm above ground);
   # rear-bottom edge center sits directly above the FRONT wheel axle center
   # at X = wheelbase, Y = 0, Z = wheel_radius (97.5 mm) + 212.5 mm = 310.0 mm from ground.
@@ -36,22 +36,29 @@ lidar:
   #   -> base_link xyz = (wheelbase + 0.050, 0.0, wheel_radius + 0.2125 + 0.0825)
   #                    = (0.585, 0.0, 0.3925) m for vehicle3.
   # Cable notch faces -X (LID_SLOT_ANG = 180 deg); verify 0-deg heading (yaw 0 vs pi) in RViz.
-  x_from_mount_rear: 0.050  # m
-  y: 0.0                    # m
+  x_from_mount_rear: 0.050     # m
+  y: 0.0                       # m
   z_from_mount_bottom: 0.0825  # m
-  roll: 0.0                 # rad
-  pitch: 0.0                # rad
-  yaw: 0.0                  # rad
+  roll: 0.0                    # rad
+  pitch: 0.0                   # rad
+  yaw: 0.0                     # rad
 
 camera:
-  # USB 1080p 120-deg fixed-focus camera on base plate of cad/sensor_mount.scad:
-  #   dx = PLATE_W/2 (50 mm) + CAM_X (25 mm) = +75.0 mm from mount rear edge
-  #   dz = PLATE_T (3 mm) + CAM_H (10 mm) + body_h/2 (15 mm) = +28.0 mm
-  #   -> base_link xyz = (wheelbase + 0.075, 0.0, wheel_radius + 0.2125 + 0.028)
-  #                    = (0.610, 0.0, 0.3380) m for vehicle3.
-  x_from_mount_rear: 0.075  # m
-  y: 0.0                    # m
-  z_from_mount_bottom: 0.028  # m
-  roll: 0.0                 # rad
-  pitch: 0.0                # rad  mounted horizontally on flat base plate
-  yaw: 0.0                  # rad
+  # Intel RealSense D455 (124 x 29 x 26 mm) moved to rear arch mount, 2026-12-19.
+  # Individual step-by-step measurements from base_link (ground plane at rear axle center):
+  #   1. Vehicle rear deck top:      x = -120 mm (-0.120 m), z = +325 mm (0.325 m)
+  #   2. + 2020 extrusion pipe:      dz = +20 mm (+0.020 m)  -> z = 345 mm (0.345 m)
+  #   3. + 3D-printed arch mount:    dz = +118 mm (+0.118 m) -> z = 463 mm (0.463 m)
+  #   4. + camera mount / bracket:   dz = +25 mm (+0.025 m)  -> z = 488 mm (0.488 m)
+  #   5. + mount center -> D455 front glass: dx = +60 mm (+0.060 m) -> x = -60 mm (-0.060 m)
+  #   Total height from ground:      325 + 20 + 118 + 25 = 488 mm (0.4880 m)
+  #   Above rear wheel axle center:  488.0 - 97.5 (wheel_radius) = 390.5 mm (0.3905 m)
+  #   Downward pitch:                19.0 deg (+0.3316 rad in REP-103 +Y-left frame),
+  #                                  verified by smartphone level (y = -19 deg, x = -2.4 deg)
+  #                                  and triangle check (horizontal 35 mm, diagonal 37 mm -> 18.92 deg).
+  x: -0.060                  # m    (-0.120 + 0.060, D455 front glass from rear axle center)
+  y: 0.0                     # m    centered laterally on rear 2020 rail
+  z_above_rear_axle: 0.3905  # m    (0.325 + 0.020 + 0.118 + 0.025) - 0.0975 = 0.3905 m -> base_link z = 0.4880 m
+  roll: 0.0                  # rad  (level showed -2.4 deg; kept 0.0 until phone axis sign is recorded)
+  pitch: 0.3316              # rad  (+19.0 deg downward tilt)
+  yaw: 0.0                   # rad
