@@ -26,6 +26,7 @@ and hardware). Not meant to be run on its own.
 
 import json
 import math
+import re
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -119,12 +120,31 @@ SIM_ONLY_REASON = {
 }
 
 
+LOG_LINE = re.compile(r"^\[(DEBUG|INFO|WARN|WARNING|ERROR|FATAL)\]")
+
+
 def _norm(path):
+    """Non-empty lines, whitespace collapsed, ros2cli log lines dropped."""
     try:
         with open(path) as f:
-            return [" ".join(l.split()) for l in f if l.strip()]
+            return [" ".join(l.split()) for l in f if l.strip() and not LOG_LINE.match(l.strip())]
     except FileNotFoundError:
         return None
+
+
+# Controller parameters that differ by design, and why.
+EXPECTED_PARAM_DIFF = [
+    (lambda k: k == "use_sim_time", "use_sim_time (twin은 sim 시계)"),
+    (lambda k: k.startswith("qos_overrides./clock."), "/clock 구독 QoS (sim 시계일 때만 생김)"),
+    (lambda k: k == "robot_description", "robot_description (URDF는 아래 URDF 항목에서 비교)"),
+]
+
+
+def _expected_param(k):
+    for test, why in EXPECTED_PARAM_DIFF:
+        if test(k):
+            return why
+    return None
 
 
 def _flatten(d, prefix=""):
@@ -194,13 +214,18 @@ def compare(sim_dir, real_dir):
     else:
         keys = sorted(set(ps) | set(pr))
         diff = [k for k in keys if ps.get(k) != pr.get(k)]
-        expected = [k for k in diff if k == "use_sim_time"]
-        other = [k for k in diff if k not in expected]
-        details["param_diff"] = {k: {"twin": ps.get(k), "vehicle": pr.get(k)} for k in diff}
+        expected = sorted({_expected_param(k) for k in diff if _expected_param(k)})
+        other = [k for k in diff if not _expected_param(k)]
+
+        def short(v):
+            v = str(v)
+            return v if len(v) <= 40 else v[:37] + "..."
+        details["param_diff"] = {k: {"twin": short(ps.get(k)), "vehicle": short(pr.get(k)),
+                                     "expected": _expected_param(k)} for k in diff}
         check("컨트롤러 파라미터 (ackermann_steering_controller)", not other,
               f"{len(keys)}개 중 다른 것: " + (", ".join(
-                  f"{k} (twin {ps.get(k)}, 실차 {pr.get(k)})" for k in other) or
-                  "없음") + ("; use_sim_time은 twin true / 실차 false (원래 다름)" if expected else ""),
+                  f"{k} (twin {short(ps.get(k))}, 실차 {short(pr.get(k))})" for k in other) or
+                  "없음") + (f"; 원래 다른 것: {', '.join(expected)}" if expected else ""),
               "controller_params.yaml")
 
     cs = [l for l in (_norm(sim / "controllers_file.yaml") or []) if not l.startswith("#")]

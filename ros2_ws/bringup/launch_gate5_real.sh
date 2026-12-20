@@ -198,21 +198,42 @@ say "  컨트롤러 active"
 
 # -- 3. Snapshot (the same items as launch_gate5_sim.sh) -------------------------
 step "실차가 실제로 띄운 것 기록"
-snap() {  # snap FILE CMD... : retried, an empty answer is usually discovery lag
+snap() {  # snap FILE CMD... : stdout only (ros2cli's [INFO] lines go to the log), retried
   local file="$1"; shift
   for _ in 1 2 3; do
-    "$@" 2>&1 | strip_ansi >"${OUT}/${file}" && [ -s "${OUT}/${file}" ] && break
+    "$@" 2>>"${LOGS}/snapshot_stderr.log" | strip_ansi >"${OUT}/${file}" && [ -s "${OUT}/${file}" ] && break
     sleep 2
   done
   say "  ${file}: $(wc -l <"${OUT}/${file}") lines"
 }
-snap nodes.txt ros2 node list --no-daemon
-snap topics.txt ros2 topic list -t --no-daemon
+# One discovery pass can miss nodes (seen on the vehicle over Wi-Fi DDS, 2026-12-21:
+# controller_manager and twist_mux absent), so passes are merged until every node
+# above the hardware-plugin line is seen, at least twice and at most four times.
+core_nodes=(/controller_manager /ackermann_steering_controller /joint_state_broadcaster
+            /robot_state_publisher /twist_mux)
+snap_union() {  # snap_union FILE CMD...
+  local file="$1"; shift
+  local pass missing
+  : >"${OUT}/${file}.tmp"
+  for pass in 1 2 3 4; do
+    "$@" 2>>"${LOGS}/snapshot_stderr.log" | strip_ansi >>"${OUT}/${file}.tmp"
+    sort -u "${OUT}/${file}.tmp" | grep -v '^[[:space:]]*$' >"${OUT}/${file}"
+    missing=0
+    if [ "${file}" = nodes.txt ]; then
+      for n in "${core_nodes[@]}"; do grep -qx "${n}" "${OUT}/${file}" || missing=1; done
+    fi
+    [ "${pass}" -ge 2 ] && [ "${missing}" = 0 ] && break
+  done
+  rm -f "${OUT}/${file}.tmp"
+  say "  ${file}: $(wc -l <"${OUT}/${file}") lines (discovery passes: ${pass})"
+}
+snap_union nodes.txt ros2 node list --no-daemon --spin-time 5
+snap_union topics.txt ros2 topic list -t --no-daemon --spin-time 5
 snap controllers.txt ros2 control list_controllers
 snap hardware_components.txt ros2 control list_hardware_components
 snap hardware_interfaces.txt ros2 control list_hardware_interfaces
-snap controller_params.yaml ros2 param dump /ackermann_steering_controller --no-daemon
-ros2 param get --no-daemon /robot_state_publisher robot_description 2>/dev/null \
+snap controller_params.yaml ros2 param dump /ackermann_steering_controller --no-daemon --spin-time 5
+ros2 param get --no-daemon --spin-time 5 /robot_state_publisher robot_description 2>>"${LOGS}/snapshot_stderr.log" \
   | sed '1s/^String value is: //' >"${OUT}/robot_description_real.urdf"
 say "  robot_description_real.urdf: $(wc -c <"${OUT}/robot_description_real.urdf") bytes"
 
