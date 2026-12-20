@@ -31,7 +31,8 @@ marker turns with the road wheel).
 The Teensy no longer judges steering. This node does:
   marker angle missing, stale or implausible -> effort 0, speed 0, FAULT_ENCODER
   no straight-ahead pose stored             -> effort 0, speed 0, FAULT_CALIBRATION
-  effort without movement (a stop)          -> stop pushing, speed 0, FAULT_STALL
+  effort without movement (a stop)          -> stop pushing that way, FAULT_STALL;
+                                               speed is left alone
   target past max_angle                     -> clamped; |angle| >= max_angle sets FAULT_AT_LIMIT
 If this node or mitt_hardware stops, the Teensy's own 500 ms command timeout stops the car.
 """
@@ -78,8 +79,8 @@ class MarkerSteering(Node):
         self.pid = Pid(p("kp", 2.0).value, p("ki", 0.0).value, p("kd", 0.0).value,
                        p("deadband", 0.0175).value, self.max_angle)
         self.stall = StallGuard(p("stall_min_effort", 0.3).value,
-                                p("stall_movement", 0.035).value,
-                                p("stall_timeout", 0.5).value,
+                                p("stall_movement", 0.026).value,
+                                p("stall_timeout", 1.5).value,
                                 p("stall_hold", 1.0).value)
         self.add_on_set_parameters_callback(self.on_set_parameters)
 
@@ -269,9 +270,10 @@ class MarkerSteering(Node):
             self.stall.reset()
         else:
             effort = self.pid.update(self.target_angle(), self.measured, self.rate, dt)
+            # A stall only stops the steering motor. It used to stop the car as well, and
+            # on the ground, where the column turns slowly, that cut the drive every time
+            # the steering worked hard (vehicle 3, 2026-12-19).
             effort = self.stall.update(effort, self.measured, now_s)
-            if self.stall.stalled:
-                speed = 0.0
 
         msg = DbwCommand()
         msg.stamp = self.get_clock().now().to_msg()

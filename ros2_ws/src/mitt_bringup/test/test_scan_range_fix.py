@@ -80,3 +80,71 @@ def test_quat_to_yaw():
     mod = _load_scan_range_fix()
     assert abs(mod.quat_to_yaw(0.0, 0.0, 0.0, 1.0)) < 1e-9
     assert abs(abs(mod.quat_to_yaw(0.0, 0.0, 1.0, 0.0)) - math.pi) < 1e-6
+
+
+# --- fixed-size resampling (vehicle 3 RPLIDAR, 2026-12-19) -------------------
+# Measured on vehicle 3: 306..311 beams per scan at 1.042 deg spacing from
+# -167.2 deg. slam_toolbox drops every scan whose size differs from the first.
+RAW_INC = math.radians(1.042)
+RAW_MIN = math.radians(-167.2)
+
+
+def test_bins_for_increment_is_never_finer_than_the_lidar():
+    mod = _load_scan_range_fix()
+    bins = mod.bins_for_increment(RAW_INC)
+    assert bins == 345
+    assert 2.0 * math.pi / bins >= RAW_INC
+    assert mod.bins_for_increment(math.radians(1.0)) == 360
+
+
+def test_scans_of_different_sizes_come_out_identical_in_shape():
+    mod = _load_scan_range_fix()
+    shapes = set()
+    for n in (306, 308, 311):
+        out, inten, amin, amax, inc = mod.resample_fixed(
+            [2.0] * n, [10.0] * n, RAW_MIN, RAW_INC, 0.15, 12.0, 345)
+        assert len(out) == len(inten) == 345
+        shapes.add((len(out), round(amin, 12), round(amax, 12), round(inc, 12)))
+    assert len(shapes) == 1
+    (_, amin, amax, inc), = shapes
+    assert amin == round(-math.pi, 12)
+    assert abs(amax - (-math.pi + 344 * inc)) < 1e-9
+
+
+def test_beam_lands_in_the_sector_of_its_angle():
+    mod = _load_scan_range_fix()
+    bins = 360
+    inc = 2.0 * math.pi / bins
+    # Beams at 0, +90 and -179.9 deg (the last wraps to the -180 sector).
+    ranges = [1.0, 2.0, 3.0]
+    angles = [0.0, math.pi / 2.0, math.radians(-179.9)]
+    for r, a in zip(ranges, angles):
+        out, _, amin, _, _ = mod.resample_fixed([r], [], a, 0.0, 0.15, 12.0, bins)
+        k = [i for i, v in enumerate(out) if math.isfinite(v)]
+        assert len(k) == 1 and out[k[0]] == r
+        assert abs((amin + k[0] * inc) - a) <= inc / 2.0 + 1e-9
+    out, _, _, _, _ = mod.resample_fixed([4.0], [], math.radians(179.9), 0.0, 0.15, 12.0, bins)
+    assert out[0] == 4.0   # +179.9 deg is next to -180 deg: same sector 0
+
+
+def test_nearest_return_wins_and_invalid_beams_are_ignored():
+    mod = _load_scan_range_fix()
+    step = math.radians(0.2)   # five beams inside one 1-deg sector
+    ranges = [3.0, 1.5, float("inf"), float("nan"), 0.05]
+    out, inten, _, _, _ = mod.resample_fixed(
+        ranges, [1.0, 2.0, 3.0, 4.0, 5.0], -step * 2, step, 0.15, 12.0, 360)
+    finite = [(i, v) for i, v in enumerate(out) if math.isfinite(v)]
+    assert finite == [(180, 1.5)]   # sector of 0 deg; 0.05 m is under range_min
+    assert inten[180] == 2.0
+    assert sum(math.isinf(v) for v in out) == 359
+
+
+def test_mask_still_works_on_a_resampled_scan():
+    mod = _load_scan_range_fix()
+    # laser yaw pi: angle 0 points rearward. A 0.705 m return dead astern of the
+    # LiDAR hits the camera arch and must still be masked after re-binning.
+    out, _, amin, _, inc = mod.resample_fixed(
+        [0.705, 1.50], [], 0.0, math.pi, 0.15, 12.0, 360)
+    masked = mod.mask_footprint_ranges(out, amin, inc, 0.15, 12.0, TX, TY, math.pi, *FP)
+    assert math.isnan(masked[180])      # angle 0: rearward, inside the footprint
+    assert masked[0] == 1.50            # angle -180 = +180: forward, kept

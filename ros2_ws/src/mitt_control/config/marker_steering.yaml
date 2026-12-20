@@ -16,7 +16,7 @@ marker_steering:
 
     # Effort is -1..1 of the Teensy's steering.maxEffortUs (180 us on vehicle 3).
     # kp 2.0: 10 deg of error asks for 0.35 (63 us). Untuned.
-    kp: 2.0
+    kp: 4.0
     ki: 0.0
     kd: 0.0
     deadband: 0.0175           # rad (1 deg): inside this, no effort
@@ -29,7 +29,10 @@ marker_steering:
 
     # Effort of at least stall_min_effort that moves the angle less than
     # stall_movement in stall_timeout: stop pushing that way for stall_hold.
+    # Steering only; the drive keeps going. Loosened for the ground on
+    # 2026-12-19: there the column turns slowly and 0.5 s / 2 deg tripped on
+    # ordinary steering.
     stall_min_effort: 0.3
-    stall_movement: 0.035      # rad (2 deg), above the marker's angle noise
-    stall_timeout: 0.5         # s
+    stall_movement: 0.026      # rad (1.5 deg), above the ~1 deg marker angle jitter
+    stall_timeout: 1.5         # s
     stall_hold: 1.0            # s

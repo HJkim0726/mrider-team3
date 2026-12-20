@@ -32,6 +32,18 @@ The real fix is newer LiDAR firmware. This node only touches a message whose
 limits are unusable (range_max <= range_min), so on a fixed LiDAR it is a
 plain relay and can be removed at leisure. The defaults are the twin's
 (mitt_sensors.xacro: 0.15 m .. 12.0 m), so real and simulated /scan agree.
+
+FIXED-SIZE SCANS (found 2026-12-19 on vehicle 3's RPLIDAR)
+---------------------------------------------------------
+With angle_compensate off, every scan carries a different number of beams
+(306..311 measured) over a slightly different arc. slam_toolbox takes the
+first scan's size as the laser's and drops every scan that differs, so the map
+froze after the first scan while odometry moved on. With `resample` on (the
+default) each scan is re-binned onto one fixed grid over [-pi, pi): `bins`
+sectors, the nearest valid return per sector, +inf where none landed. `bins`
+0 picks floor(2 pi / angle_increment) from the first scan, so a sector is never
+narrower than the LiDAR's own spacing. The footprint mask runs on the re-binned
+scan.
 """
 
 import math
@@ -46,6 +58,44 @@ from sensor_msgs.msg import LaserScan
 def quat_to_yaw(x: float, y: float, z: float, w: float) -> float:
     """Return planar yaw (rad) from a quaternion."""
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+
+
+def bins_for_increment(angle_increment: float) -> int:
+    """Sectors over a full turn that are no narrower than the LiDAR's beam spacing."""
+    if not (math.isfinite(angle_increment) and angle_increment > 0.0):
+        raise ValueError(f"unusable angle_increment {angle_increment}")
+    return max(1, int(math.floor(2.0 * math.pi / angle_increment + 1e-9)))
+
+
+def resample_fixed(
+    ranges,
+    intensities,
+    angle_min: float,
+    angle_increment: float,
+    range_min: float,
+    range_max: float,
+    bins: int,
+):
+    """
+    Re-bin a scan onto `bins` sectors over [-pi, pi).
+
+    Sector k is centred on -pi + k * 2pi / bins. Each valid beam goes to the sector
+    nearest its angle; when several land in one sector the nearest return wins.
+    Sectors no beam reached are +inf (no return). Returns
+    (ranges, intensities, angle_min, angle_max, angle_increment).
+    """
+    increment = 2.0 * math.pi / bins
+    out = [math.inf] * bins
+    out_intensity = [0.0] * bins
+    for i, r in enumerate(ranges):
+        if not (math.isfinite(r) and range_min <= r <= range_max):
+            continue
+        angle = angle_min + i * angle_increment
+        k = int(math.floor((angle + math.pi) / increment + 0.5)) % bins
+        if r < out[k]:
+            out[k] = r
+            out_intensity[k] = intensities[i] if i < len(intensities) else 0.0
+    return out, out_intensity, -math.pi, -math.pi + (bins - 1) * increment, increment
 
 
 def mask_footprint_ranges(
@@ -95,6 +145,8 @@ class ScanRangeFix(Node):
         self.fp_max_x = float(self.declare_parameter("footprint_max_x", 0.76).value)
         self.fp_min_y = float(self.declare_parameter("footprint_min_y", -0.29).value)
         self.fp_max_y = float(self.declare_parameter("footprint_max_y", 0.29).value)
+        self.resample = bool(self.declare_parameter("resample", True).value)
+        self.bins = int(self.declare_parameter("bins", 0).value)
         self.warned = False
         self.tf_warned = False
         self._cached_tf = None
@@ -150,6 +202,24 @@ class ScanRangeFix(Node):
                 self.warned = True
             msg.range_min = self.range_min
             msg.range_max = self.range_max
+        if self.resample:
+            if self.bins <= 0:
+                try:
+                    self.bins = bins_for_increment(msg.angle_increment)
+                except ValueError as exc:
+                    self.get_logger().warn(f"cannot resample: {exc}", throttle_duration_sec=5.0)
+                    return
+                self.get_logger().info(
+                    f"resampling every scan to {self.bins} fixed sectors of "
+                    f"{math.degrees(2.0 * math.pi / self.bins):.3f} deg (LiDAR spacing "
+                    f"{math.degrees(msg.angle_increment):.3f} deg, {len(msg.ranges)} beams)")
+            (msg.ranges, msg.intensities, msg.angle_min, msg.angle_max,
+             msg.angle_increment) = resample_fixed(
+                msg.ranges, msg.intensities, msg.angle_min, msg.angle_increment,
+                msg.range_min, msg.range_max, self.bins)
+            # Beam order no longer follows the sweep, so per-beam timing is gone:
+            # treat the whole scan as taken at its stamp.
+            msg.time_increment = 0.0
         if self.footprint_mask:
             tf_2d = self._lookup_2d_tf(msg.header.frame_id)
             if tf_2d is not None:

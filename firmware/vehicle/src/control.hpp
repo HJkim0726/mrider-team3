@@ -34,8 +34,9 @@ struct SteeringConfig {
     bool angleAlwaysOk = false;
     // The laptop closes the steering loop (vehicle 3: ArUco marker angle, mitt_control
     // marker_steering.py). The Teensy passes effort straight to the motor driver: in manual
-    // the RC stick, in autonomous the command's steering field read as normalized effort,
-    // -1..1 of maxEffortUs. Implies angleAlwaysOk. The ROS topics become
+    // the RC stick, steering the same way as the MUX's direct path (polarity not applied);
+    // in autonomous the command's steering field read as left-positive effort, -1..1 of
+    // maxEffortUs, through polarity. Implies angleAlwaysOk. The ROS topics become
     // /mitt/dbw/effort_command and /mitt/dbw/teensy_status, so a laptop that still sends
     // angles cannot reach a Teensy that reads them as effort.
     bool effortCommand = false;

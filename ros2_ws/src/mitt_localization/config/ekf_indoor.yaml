@@ -34,14 +34,20 @@ ekf_filter_node:
     base_link_frame: base_link
     world_frame: odom           # local pose only; SLAM owns map->odom
 
+    # --- Dead reckoning: wheel speed + IMU yaw rate, nothing absolute ------
+    # Heading is the integral of the IMU yaw rate; distance comes from the
+    # wheel speed. No yaw ANGLE is fused (team 3, 2026-12-20).
+
     # --- Wheel odometry from ackermann_steering_controller -----------------
     # Fuse VELOCITIES, not pose. Integrated wheel position drifts without
     # bound and there is no absolute reference indoors to correct it.
+    # vyaw is NOT taken: on vehicle 3 it comes from the marker steering angle
+    # (atan geometry, straight-ahead offset), while the IMU measures it directly.
     odom0: /ackermann_steering_controller/odometry
     odom0_config: [false, false, false,   # x, y, z
                    false, false, false,   # roll, pitch, yaw
                    true,  true,  false,   # vx, vy, vz
-                   false, false, true,    # vroll, vpitch, vyaw
+                   false, false, false,   # vroll, vpitch, vyaw
                    false, false, false]   # ax, ay, az
     odom0_differential: false
     odom0_relative: false
@@ -49,17 +55,17 @@ ekf_filter_node:
 
     # --- IMU ---------------------------------------------------------------
     # BNO085-class, mounted low and central (docs/design/sensors.md 3).
-    # Yaw rate and yaw are taken; accelerations are NOT - on a vibrating
-    # ride-on chassis they are mostly drivetrain buzz.
+    # Only the yaw rate is taken. The yaw angle is not (dead reckoning, see
+    # above); accelerations are NOT - on a vibrating ride-on chassis they are
+    # mostly drivetrain buzz.
     imu0: /imu/data
     imu0_config: [false, false, false,
-                  false, false, true,     # yaw
+                  false, false, false,    # yaw: not fused
                   false, false, false,
                   false, false, true,     # vyaw
                   false, false, false]
     imu0_differential: false
-    imu0_relative: true         # relative to first measurement; no magnetometer
-                                # heading reference is trusted indoors
+    imu0_relative: true         # applies to orientation only, which is not fused
     imu0_queue_size: 10
     imu0_remove_gravitational_acceleration: true
 

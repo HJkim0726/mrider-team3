@@ -37,12 +37,13 @@ lidar:
   #   -> base_link xyz = (wheelbase + 0.050, 0.0, wheel_radius + 0.2125 + 0.0820)
   #                    = (0.585, 0.0, 0.3920) m for vehicle3.
   # Cable notch faces -X (LID_SLOT_ANG = 180 deg); verify 0-deg heading (yaw 0 vs pi) in RViz.
+  # rotated 180 deg (front<->back and left<->right, 2026-12-19), so yaw is pi.
   x_from_mount_rear: 0.050     # m
   y: 0.0                       # m
   z_from_mount_bottom: 0.0820  # m
   roll: 0.0                    # rad
   pitch: 0.0                   # rad
-  yaw: 0.0                     # rad
+  yaw: 3.14159                     # rad
 
 camera:
   # Intel RealSense D455 (124 x 29 x 26 mm) moved to rear arch mount, 2026-12-19.

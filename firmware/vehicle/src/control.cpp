@@ -273,10 +273,15 @@ ControlResult Controller::step(const ControlInput &in) {
     float effort = 0;
     if (steering.effortCommand) {
         // The laptop closes the loop. Pass the demand straight to the motor driver.
-        const float demand = mode == Mode::autonomous
-            ? std::clamp(in.command.steeringRad, -1.0f, 1.0f) : rcSteer;
+        // The laptop's effort is left-positive like an angle, so polarity maps it onto
+        // the driver below. The RC stick already is a driver command: the MUX's direct
+        // path feeds it to the driver as is. Cancel the polarity for it, so manual
+        // through the Teensy steers the same way as CH5 direct (vehicle 3, 2026-12-20:
+        // with polarity -1 the stick steered backwards in manual only).
         feedback.steeringSetpointRad = std::numeric_limits<float>::quiet_NaN();
-        effort = demand * steering.maxEffortUs;
+        effort = mode == Mode::autonomous
+            ? std::clamp(in.command.steeringRad, -1.0f, 1.0f) * steering.maxEffortUs
+            : rcSteer * steering.maxEffortUs * steering.polarity;
     } else {
         if (mode == Mode::manual) feedback.steeringSetpointRad = rcSteer * maxSteeringRad;
         if (mode == Mode::autonomous) feedback.steeringSetpointRad = in.command.steeringRad;

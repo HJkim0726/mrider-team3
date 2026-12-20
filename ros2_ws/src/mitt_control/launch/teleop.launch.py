@@ -85,6 +85,10 @@ def generate_launch_description():
             "scale_linear_turbo", default_value="1.0",
             description="m/s at full stick with turbo held. Keep at or below "
                         "walking speed."),
+        # Judge the steering direction while driving forward. With the left stick
+        # at rest joy reports -0.0, and the steering controller divides by the
+        # speed, so turning on the spot steers as if reversing: the wrong way.
+        # Measured on vehicle 3, 2026-12-19; flipping this sign only hid it.
         DeclareLaunchArgument(
             "scale_angular", default_value="0.8",
             description="rad/s at full stick."),

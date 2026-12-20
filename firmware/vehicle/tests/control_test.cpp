@@ -332,13 +332,21 @@ void effortCommandPassesThrough() {
     assert(out.actuation.steeringPulseUs == neutralUs - 150 && out.actuation.drivePulseUs > neutralUs);
     assert(!(out.feedback.faults & steeringFaults));
 
-    // Polarity still applies.
+    // Polarity maps the laptop's left-positive effort onto the driver. The RC stick
+    // is passed through like the MUX's direct path, whatever the polarity.
     config.steering.polarity = -1;
     Rig reversed(config);
     reversed.input.board.angleValid = false;
     assert(reversed.arm().feedback.mode == Mode::manual);
     reversed.input.board.rc.steering = 1.0f;
+    assert(reversed.step().actuation.steeringPulseUs == neutralUs + 150);
+    reversed.input.board.rc.steering = -1.0f;
     assert(reversed.step().actuation.steeringPulseUs == neutralUs - 150);
+    reversed.input.board.rc.steering = 0;
+    reversed.step();
+    const auto reversedAuto = reversed.autonomous(0.5f, 0.5f);
+    assert(reversedAuto.feedback.mode == Mode::autonomous);
+    assert(reversedAuto.actuation.steeringPulseUs == neutralUs - 75);
 
     // Stale command: the relay drops at once. There is no angle to center on, even if the
     // untrusted sensor reads far off center.
