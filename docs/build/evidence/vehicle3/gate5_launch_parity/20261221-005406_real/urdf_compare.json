@@ -1,0 +1,44 @@
+{
+  "elements_sim": 676,
+  "elements_real": 676,
+  "only_plugin_differs": true,
+  "counts": {
+    "hardware": {
+      "sim": 1,
+      "real": 4
+    },
+    "gazebo": {
+      "sim": 3,
+      "real": 0
+    },
+    "other": {
+      "sim": 0,
+      "real": 0
+    }
+  },
+  "differences": {
+    "hardware": {
+      "sim": [
+        "/robot[mitt]/ros2_control[MittSystem]/hardware/plugin |  | gz_ros2_control/GazeboSimSystem"
+      ],
+      "real": [
+        "/robot[mitt]/ros2_control[MittSystem]/hardware/param[track_width] |  | 0.442",
+        "/robot[mitt]/ros2_control[MittSystem]/hardware/param[wheel_radius] |  | 0.0975",
+        "/robot[mitt]/ros2_control[MittSystem]/hardware/param[wheelbase] |  | 0.535",
+        "/robot[mitt]/ros2_control[MittSystem]/hardware/plugin |  | mitt_hardware/MittSystem"
+      ]
+    },
+    "gazebo": {
+      "sim": [
+        "/robot[mitt]/gazebo |  | ",
+        "/robot[mitt]/gazebo/plugin[gz_ros2_control::GazeboSimROS2ControlPlugin] | filename=\"gz_ros2_control-system\" | ",
+        "/robot[mitt]/gazebo/plugin[gz_ros2_control::GazeboSimROS2ControlPlugin]/parameters |  | /tmp/mitt_vehicle3_controllers_lysu.yaml"
+      ],
+      "real": []
+    },
+    "other": {
+      "sim": [],
+      "real": []
+    }
+  }
+}

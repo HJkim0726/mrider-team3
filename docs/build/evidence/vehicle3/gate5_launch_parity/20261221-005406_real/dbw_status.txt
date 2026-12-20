@@ -1,0 +1,24 @@
+## /mitt/dbw/teensy_status
+stamp:
+  sec: 1797782099
+  nanosec: 752199380
+steering_angle: .nan
+steering_setpoint: 0.0
+wheel_speed: 0.0
+drive_ticks: 2341
+mode: 0
+faults: 0
+---
+
+## /mitt/dbw/status
+stamp:
+  sec: 1797782103
+  nanosec: 237200380
+steering_angle: 0.02316323108971119
+steering_setpoint: 0.0
+wheel_speed: 0.0
+drive_ticks: 2341
+mode: 0
+faults: 0
+---
+

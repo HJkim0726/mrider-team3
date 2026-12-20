@@ -1,0 +1,8 @@
+  deadman released, stick at rest    moved  0.000 m, turned   +0.00 deg, speed at end +0.000 m/s
+  LB + left stick forward            moved  1.495 m, turned   +0.00 deg, speed at end +0.500 m/s
+  LB + forward + right stick left    moved  1.431 m, turned  +55.78 deg, speed at end +0.500 m/s
+  stick forward, LB released         moved  0.005 m, turned   +0.20 deg, speed at end +0.000 m/s
+  [PASS] nothing moves with the deadman released
+  [PASS] LB + stick drives forward (> 0.2 m)
+  [PASS] steering stick turns the car (> 5 deg)
+  [PASS] releasing LB stops it (|speed| < 0.05 m/s at the end)

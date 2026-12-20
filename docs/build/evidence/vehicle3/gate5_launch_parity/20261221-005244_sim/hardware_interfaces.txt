@@ -1,0 +1,18 @@
+command interfaces
+	ackermann_steering_controller/angular/velocity [available] [unclaimed]
+	ackermann_steering_controller/linear/velocity [available] [unclaimed]
+	front_left_steer_joint/position [available] [claimed]
+	front_right_steer_joint/position [available] [claimed]
+	rear_left_wheel_joint/velocity [available] [claimed]
+	rear_right_wheel_joint/velocity [available] [claimed]
+state interfaces
+	front_left_steer_joint/position
+	front_left_wheel_joint/position
+	front_left_wheel_joint/velocity
+	front_right_steer_joint/position
+	front_right_wheel_joint/position
+	front_right_wheel_joint/velocity
+	rear_left_wheel_joint/position
+	rear_left_wheel_joint/velocity
+	rear_right_wheel_joint/position
+	rear_right_wheel_joint/velocity

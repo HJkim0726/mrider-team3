@@ -1,0 +1,114 @@
+[INFO] [launch]: All log files can be found below /home/lysu/.ros/log/2026-12-21-00-54-08-045867-LYSU-126651
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [126694]
+[INFO] [micro_ros_agent-2]: process started with pid [126697]
+[INFO] [marker_steering.py-3]: process started with pid [126699]
+[INFO] [ros2_control_node-4]: process started with pid [126701]
+[INFO] [twist_mux-5]: process started with pid [126703]
+[INFO] [rplidar_node-6]: process started with pid [126705]
+[INFO] [scan_range_fix.py-7]: process started with pid [126707]
+[INFO] [spawner-8]: process started with pid [126712]
+[micro_ros_agent-2] [35m[1797782048.312132][m info     | [34mTermiosAgentLinux.cpp[m | [37minit                    [m | [32mrunning...[m             | fd: 3
+[micro_ros_agent-2] [35m[1797782048.312414][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 4
+[micro_ros_agent-2] [35m[1797782048.319333][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF7D5B104, session_id: 0x81
+[micro_ros_agent-2] [35m[1797782048.319377][m info     | [34mSessionManager.hpp[m | [37mestablish_session       [m | [32msession established[m    | client_key: 0xF7D5B104, address: 0
+[micro_ros_agent-2] [35m[1797782048.336357][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF7D5B104, participant_id: 0x000(1)
+[micro_ros_agent-2] [35m[1797782048.337636][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF7D5B104, topic_id: 0x000(2), participant_id: 0x000(1)
+[micro_ros_agent-2] [35m[1797782048.338534][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xF7D5B104, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[twist_mux-5] [INFO] [1797782048.338722622] [twist_mux]: Topic handler 'topics.joystick' subscribed to topic 'cmd_vel_joy': timeout = 0.500000s , priority = 100.
+[micro_ros_agent-2] [35m[1797782048.340911][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF7D5B104, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[micro_ros_agent-2] [35m[1797782048.341647][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF7D5B104, topic_id: 0x001(2), participant_id: 0x000(1)
+[micro_ros_agent-2] [35m[1797782048.342213][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF7D5B104, publisher_id: 0x000(3), participant_id: 0x000(1)
+[twist_mux-5] [INFO] [1797782048.342383818] [twist_mux]: Topic handler 'topics.navigation' subscribed to topic 'cmd_vel': timeout = 0.500000s , priority = 10.
+[micro_ros_agent-2] [35m[1797782048.343839][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF7D5B104, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[micro_ros_agent-2] [35m[1797782048.345048][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF7D5B104, topic_id: 0x002(2), participant_id: 0x000(1)
+[micro_ros_agent-2] [35m[1797782048.346194][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF7D5B104, publisher_id: 0x001(3), participant_id: 0x000(1)
+[rplidar_node-6] [INFO] [1797782048.346435345] [rplidar]: RPLidar running on ROS2 package rplidar_ros. RPLIDAR SDK Version:2.0.0
+[micro_ros_agent-2] [35m[1797782048.346789][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF7D5B104, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[ros2_control_node-4] [WARN] [1797782048.360811608] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[ros2_control_node-4] [INFO] [1797782048.361238685] [resource_manager]: Loading hardware 'MittSystem' 
+[ros2_control_node-4] [INFO] [1797782048.362837251] [resource_manager]: Initialize hardware 'MittSystem' 
+[ros2_control_node-4] [INFO] [1797782048.363283308] [mitt_hardware]: Configured MittSystem (wheel_radius=0.0975 m, wheelbase=0.5350 m, track_width=0.4420 m, status_timeout=0.250 s, activate_timeout=5.0 s)
+[ros2_control_node-4] [INFO] [1797782048.363324554] [resource_manager]: Successful initialization of hardware 'MittSystem'
+[ros2_control_node-4] [INFO] [1797782048.363449867] [resource_manager]: 'configure' hardware 'MittSystem' 
+[ros2_control_node-4] [INFO] [1797782048.371361057] [resource_manager]: Successful 'configure' of hardware 'MittSystem'
+[ros2_control_node-4] [INFO] [1797782048.371389266] [resource_manager]: 'activate' hardware 'MittSystem' 
+[robot_state_publisher-1] [INFO] [1797782048.384677596] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-1] [INFO] [1797782048.384824384] [robot_state_publisher]: got segment camera_link
+[robot_state_publisher-1] [INFO] [1797782048.384835688] [robot_state_publisher]: got segment camera_optical_link
+[robot_state_publisher-1] [INFO] [1797782048.384840498] [robot_state_publisher]: got segment chassis_link
+[robot_state_publisher-1] [INFO] [1797782048.384844937] [robot_state_publisher]: got segment equipment_plate_link
+[robot_state_publisher-1] [INFO] [1797782048.384849326] [robot_state_publisher]: got segment front_left_steer_link
+[robot_state_publisher-1] [INFO] [1797782048.384853294] [robot_state_publisher]: got segment front_left_wheel_link
+[robot_state_publisher-1] [INFO] [1797782048.384857072] [robot_state_publisher]: got segment front_right_steer_link
+[robot_state_publisher-1] [INFO] [1797782048.384861071] [robot_state_publisher]: got segment front_right_wheel_link
+[robot_state_publisher-1] [INFO] [1797782048.384864859] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-1] [INFO] [1797782048.384868887] [robot_state_publisher]: got segment laser_link
+[robot_state_publisher-1] [INFO] [1797782048.384872665] [robot_state_publisher]: got segment rear_left_wheel_link
+[robot_state_publisher-1] [INFO] [1797782048.384876493] [robot_state_publisher]: got segment rear_right_wheel_link
+[robot_state_publisher-1] [INFO] [1797782048.384880301] [robot_state_publisher]: got segment vehicle3_camera_backplate_link
+[robot_state_publisher-1] [INFO] [1797782048.384884460] [robot_state_publisher]: got segment vehicle3_camera_front_link
+[robot_state_publisher-1] [INFO] [1797782048.384888358] [robot_state_publisher]: got segment vehicle3_lidar_mount_link
+[robot_state_publisher-1] [INFO] [1797782048.384892367] [robot_state_publisher]: got segment vehicle3_lidar_optics_link
+[robot_state_publisher-1] [INFO] [1797782048.384896114] [robot_state_publisher]: got segment vehicle3_lights_link
+[robot_state_publisher-1] [INFO] [1797782048.384899942] [robot_state_publisher]: got segment vehicle3_rear_metal_link
+[robot_state_publisher-1] [INFO] [1797782048.384903760] [robot_state_publisher]: got segment vehicle3_rear_mount_link
+[robot_state_publisher-1] [INFO] [1797782048.384907598] [robot_state_publisher]: got segment vehicle3_red_link
+[robot_state_publisher-1] [INFO] [1797782048.384911356] [robot_state_publisher]: got segment vehicle3_trim_link
+[rplidar_node-6] [INFO] [1797782048.413163753] [rplidar]: RPLidar S/N: C1D2F1C1E8839EF2C0E69EF719655A05
+[rplidar_node-6] [INFO] [1797782048.413217356] [rplidar]: Firmware Ver: 1.20
+[rplidar_node-6] [INFO] [1797782048.413223308] [rplidar]: Hardware Rev: 1
+[rplidar_node-6] [INFO] [1797782048.464410397] [rplidar]: RPLidar health status : 0
+[rplidar_node-6] [INFO] [1797782048.464467818] [rplidar]: RPLidar health status : OK.
+[rplidar_node-6] [INFO] [1797782048.464478140] [rplidar]: Start
+[spawner-8] [INFO] [1797782048.601303709] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[marker_steering.py-3] [INFO] [1797782048.690162041] [marker_steering]: straight-ahead pose loaded from /home/lysu/.ros/mitt_marker_steering_center.yaml
+[marker_steering.py-3] [INFO] [1797782048.693886721] [marker_steering]: steering loop on the laptop: kp 4.0 ki 0.0 kd 0.0, max angle 17.2 deg, ratio 1.0
+[ros2_control_node-4] [INFO] [1797782048.808447815] [mitt_hardware]: MittSystem active
+[ros2_control_node-4] [INFO] [1797782048.808520729] [resource_manager]: Successful 'activate' of hardware 'MittSystem'
+[ros2_control_node-4] [INFO] [1797782048.813916337] [controller_manager]: update rate is 100 Hz
+[ros2_control_node-4] [INFO] [1797782048.813946651] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-4] [WARN] [1797782048.814043855] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-4] [WARN] [1797782048.814153144] [mitt_hardware]: DBW mode=ESTOP faults=0x0001
+[ros2_control_node-4] [INFO] [1797782048.853621158] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[spawner-8] [INFO] [1797782048.865710691] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ros2_control_node-4] [INFO] [1797782048.867260675] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[ros2_control_node-4] [INFO] [1797782048.867390408] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[spawner-8] [INFO] [1797782048.895502119] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[INFO] [spawner-8]: process has finished cleanly [pid 126712]
+[INFO] [spawner-9]: process started with pid [126836]
+[ros2_control_node-4] [INFO] [1797782049.184343668] [mitt_hardware]: DBW mode=ESTOP faults=0x0000
+[spawner-9] [INFO] [1797782049.619032837] [spawner_ackermann_steering_controller]: waiting for service /controller_manager/list_controllers to become available...
+[rplidar_node-6] [INFO] [1797782051.604052232] [rplidar]: current scan mode: , sample rate: -2147483648 Khz, max_distance: 0.0 m, scan frequency:10.0 Hz, 
+[ros2_control_node-4] [INFO] [1797782051.624791254] [controller_manager]: Loading controller 'ackermann_steering_controller'
+[spawner-9] [INFO] [1797782051.645882268] [spawner_ackermann_steering_controller]: [94mLoaded [1mackermann_steering_controller[0m
+[ros2_control_node-4] [INFO] [1797782051.647414191] [controller_manager]: Configuring controller 'ackermann_steering_controller'
+[ros2_control_node-4] [INFO] [1797782051.647577661] [ackermann_steering_controller]: Ackermann odom configure successful
+[ros2_control_node-4] [INFO] [1797782051.652360740] [ackermann_steering_controller]: configure successful
+[spawner-9] [INFO] [1797782051.675613039] [spawner_ackermann_steering_controller]: [92mConfigured and activated [1mackermann_steering_controller[0m
+[INFO] [spawner-9]: process has finished cleanly [pid 126836]
+[scan_range_fix.py-7] [WARN] [1797782052.454766101] [scan_range_fix]: driver reports range_min=0.15000000596046448 range_max=0.0; publishing 0.15..12.0 instead. LiDAR firmware too old for the driver's scan-mode query?
+[scan_range_fix.py-7] [INFO] [1797782052.455153076] [scan_range_fix]: resampling every scan to 584 fixed sectors of 0.616 deg (LiDAR spacing 0.616 deg, 584 beams)
+[scan_range_fix.py-7] [INFO] [1797782052.456019828] [scan_range_fix]: footprint mask active in base_link: x=[-0.23, 0.76], y=[-0.29, 0.29] m (TF base_link<-laser_link xy=(+0.585,+0.000), yaw=+180.0 deg)
+[ros2_control_node-4] [INFO] [1797782103.404937111] [rclcpp]: signal_handler(signum=2)
+[ros2_control_node-4] [INFO] [1797782103.405044887] [controller_manager]: Shutdown request received....
+[twist_mux-5] [INFO] [1797782103.404942226] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-1] [INFO] [1797782103.404970171] [rclcpp]: signal_handler(signum=2)
+[ros2_control_node-4] [INFO] [1797782103.405115075] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-4] [INFO] [1797782103.405138754] [controller_manager]: Deactivating controller 'joint_state_broadcaster'
+[ros2_control_node-4] [INFO] [1797782103.405177976] [controller_manager]: Shutting down controller 'joint_state_broadcaster'
+[ros2_control_node-4] [INFO] [1797782103.405208255] [controller_manager]: Deactivating controller 'ackermann_steering_controller'
+[ros2_control_node-4] [INFO] [1797782103.405231694] [controller_manager]: Shutting down controller 'ackermann_steering_controller'
+[ros2_control_node-4] [INFO] [1797782103.405255104] [resource_manager]: 'deactivate' hardware 'MittSystem' 
+[ros2_control_node-4] [INFO] [1797782103.405290079] [mitt_hardware]: MittSystem deactivated (neutral command sent)
+[ros2_control_node-4] [INFO] [1797782103.405304615] [resource_manager]: Successful 'deactivate' of hardware 'MittSystem'
+[ros2_control_node-4] [INFO] [1797782103.405309151] [resource_manager]: 'shutdown' hardware 'MittSystem' 
+[ros2_control_node-4] [INFO] [1797782103.405314665] [resource_manager]: Successful 'shutdown' of hardware 'MittSystem'
+[ros2_control_node-4] [INFO] [1797782103.405318982] [controller_manager]: Shutting down the controller manager.
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 126694]
+[INFO] [twist_mux-5]: process has finished cleanly [pid 126703]
+[INFO] [ros2_control_node-4]: process has finished cleanly [pid 126701]
+[rplidar_node-6] [INFO] [1797782103.539043477] [rplidar]: Stop motor
+[INFO] [scan_range_fix.py-7]: process has finished cleanly [pid 126707]
+[INFO] [marker_steering.py-3]: process has finished cleanly [pid 126699]
+[INFO] [rplidar_node-6]: process has finished cleanly [pid 126705]

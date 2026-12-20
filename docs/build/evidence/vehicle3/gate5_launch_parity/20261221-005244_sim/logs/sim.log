@@ -1,0 +1,239 @@
+[INFO] [launch]: All log files can be found below /home/lysu/.ros/log/2026-12-21-00-52-47-012216-LYSU-125836
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: vehicle 3: controller parameters from /tmp/mitt_vehicle3_controllers_lysu.yaml
+[INFO] [robot_state_publisher-1]: process started with pid [125853]
+[INFO] [ruby $(which gz) sim-2]: process started with pid [125855]
+[INFO] [parameter_bridge-3]: process started with pid [125857]
+[INFO] [twist_mux-4]: process started with pid [125859]
+[INFO] [create-5]: process started with pid [125862]
+[twist_mux-4] [INFO] [1797781967.236373994] [twist_mux]: Topic handler 'topics.joystick' subscribed to topic 'cmd_vel_joy': timeout = 0.500000s , priority = 100.
+[twist_mux-4] [INFO] [1797781967.237316762] [twist_mux]: Topic handler 'topics.navigation' subscribed to topic 'cmd_vel': timeout = 0.500000s , priority = 10.
+[create-5] [INFO] [1797781967.254578324] [ros_gz_sim]: Requesting list of world names.
+[robot_state_publisher-1] [INFO] [1797781967.266764937] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-1] [INFO] [1797781967.266875266] [robot_state_publisher]: got segment camera_link
+[robot_state_publisher-1] [INFO] [1797781967.266881833] [robot_state_publisher]: got segment camera_optical_link
+[robot_state_publisher-1] [INFO] [1797781967.266886332] [robot_state_publisher]: got segment chassis_link
+[robot_state_publisher-1] [INFO] [1797781967.266890167] [robot_state_publisher]: got segment equipment_plate_link
+[robot_state_publisher-1] [INFO] [1797781967.266893993] [robot_state_publisher]: got segment front_left_steer_link
+[robot_state_publisher-1] [INFO] [1797781967.266897588] [robot_state_publisher]: got segment front_left_wheel_link
+[robot_state_publisher-1] [INFO] [1797781967.266901243] [robot_state_publisher]: got segment front_right_steer_link
+[robot_state_publisher-1] [INFO] [1797781967.266904768] [robot_state_publisher]: got segment front_right_wheel_link
+[robot_state_publisher-1] [INFO] [1797781967.266908212] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-1] [INFO] [1797781967.266911827] [robot_state_publisher]: got segment laser_link
+[robot_state_publisher-1] [INFO] [1797781967.266915312] [robot_state_publisher]: got segment rear_left_wheel_link
+[robot_state_publisher-1] [INFO] [1797781967.266918907] [robot_state_publisher]: got segment rear_right_wheel_link
+[robot_state_publisher-1] [INFO] [1797781967.266922401] [robot_state_publisher]: got segment vehicle3_camera_backplate_link
+[robot_state_publisher-1] [INFO] [1797781967.266925926] [robot_state_publisher]: got segment vehicle3_camera_front_link
+[robot_state_publisher-1] [INFO] [1797781967.266929260] [robot_state_publisher]: got segment vehicle3_lidar_mount_link
+[robot_state_publisher-1] [INFO] [1797781967.266932584] [robot_state_publisher]: got segment vehicle3_lidar_optics_link
+[robot_state_publisher-1] [INFO] [1797781967.266935948] [robot_state_publisher]: got segment vehicle3_lights_link
+[robot_state_publisher-1] [INFO] [1797781967.266939402] [robot_state_publisher]: got segment vehicle3_rear_metal_link
+[robot_state_publisher-1] [INFO] [1797781967.266942756] [robot_state_publisher]: got segment vehicle3_rear_mount_link
+[robot_state_publisher-1] [INFO] [1797781967.266946311] [robot_state_publisher]: got segment vehicle3_red_link
+[robot_state_publisher-1] [INFO] [1797781967.266950056] [robot_state_publisher]: got segment vehicle3_trim_link
+[create-5] [INFO] [1797781967.755164945] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[create-5] [INFO] [1797781967.767257939] [ros_gz_sim]: Requested creation of entity.
+[create-5] [INFO] [1797781967.767280794] [ros_gz_sim]: OK creation of entity.
+[INFO] [create-5]: process has finished cleanly [pid 125862]
+[parameter_bridge-3] [INFO] [1797781968.266995038] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1797781968.268002374] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1797781968.269556083] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu/data (gz.msgs.IMU) -> /imu/data (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1797781968.269955384] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/image_raw (gz.msgs.Image) -> /camera/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1797781968.270247699] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/camera_info (gz.msgs.CameraInfo) -> /camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[ruby $(which gz) sim-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="mitt"]/link[@name="base_link"]/sensor[@name="front_camera"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[ruby $(which gz) sim-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="mitt"]/link[@name="base_link"]/sensor[@name="imu"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[ruby $(which gz) sim-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="mitt"]/link[@name="base_link"]/sensor[@name="lidar"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[ruby $(which gz) sim-2] [INFO] [1797781969.433593622] [GazeboSimROS2ControlPlugin]: robot_param_node is robot_state_publisher
+[ruby $(which gz) sim-2] [INFO] [1797781969.433620480] [GazeboSimROS2ControlPlugin]: robot_param_node is robot_description
+[ruby $(which gz) sim-2] [INFO] [1797781969.448352115] [gz_ros2_control]: connected to service!! robot_state_publisher asking for robot_description
+[ruby $(which gz) sim-2] [INFO] [1797781969.449203657] [gz_ros2_control]: Received URDF from param server
+[ruby $(which gz) sim-2] [INFO] [1797781969.463148309] [gz_ros2_control]: The position_proportional_gain has been set to: 0.1
+[ruby $(which gz) sim-2] [INFO] [1797781969.463549190] [gz_ros2_control]: Loading joint: front_left_steer_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.463597886] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463607465] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.463662195] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463669213] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.463845090] [gz_ros2_control]: Loading joint: front_right_steer_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.463872761] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463878805] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.463903755] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463909529] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.463942320] [gz_ros2_control]: Loading joint: rear_left_wheel_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.463950403] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463955554] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.463961226] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.463965524] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.463969480] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.464048517] [gz_ros2_control]: Loading joint: rear_right_wheel_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.464060435] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.464069251] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.464079954] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.464085656] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.464091008] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.464118549] [gz_ros2_control]: Loading joint: front_left_wheel_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.464128418] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.464133218] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.464139804] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.464147686] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.464158991] [gz_ros2_control]: Loading joint: front_right_wheel_joint
+[ruby $(which gz) sim-2] [INFO] [1797781969.464165266] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [INFO] [1797781969.464172355] [gz_ros2_control]: 		 position
+[ruby $(which gz) sim-2] [INFO] [1797781969.464198400] [gz_ros2_control]: 		 velocity
+[ruby $(which gz) sim-2] [INFO] [1797781969.464210568] [gz_ros2_control]: 	Command:
+[ruby $(which gz) sim-2] [INFO] [1797781969.465275057] [gz_ros2_control]: Loading sensor: imu
+[ruby $(which gz) sim-2] [INFO] [1797781969.465294746] [gz_ros2_control]: 	State:
+[ruby $(which gz) sim-2] [WARN] [1797781969.465322849] [gz_ros2_control]: IMU sensor 'imu' not found in hardware_info, skipping.
+[ruby $(which gz) sim-2] [INFO] [1797781969.465478454] [resource_manager]: Initialize hardware 'MittSystem' 
+[ruby $(which gz) sim-2] [INFO] [1797781969.465726310] [resource_manager]: Successful initialization of hardware 'MittSystem'
+[ruby $(which gz) sim-2] [INFO] [1797781969.465784484] [resource_manager]: 'configure' hardware 'MittSystem' 
+[ruby $(which gz) sim-2] [INFO] [1797781969.465790177] [gz_ros2_control]: System Successfully configured!
+[ruby $(which gz) sim-2] [INFO] [1797781969.465800659] [resource_manager]: Successful 'configure' of hardware 'MittSystem'
+[ruby $(which gz) sim-2] [INFO] [1797781969.465805850] [resource_manager]: 'activate' hardware 'MittSystem' 
+[ruby $(which gz) sim-2] [INFO] [1797781969.465813882] [resource_manager]: Successful 'activate' of hardware 'MittSystem'
+[ruby $(which gz) sim-2] [INFO] [1797781969.465821824] [gz_ros2_control]: Loading controller_manager
+[ruby $(which gz) sim-2] [WARN] [1797781969.493130284] [gz_ros2_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[INFO] [spawner-6]: process started with pid [126141]
+[ruby $(which gz) sim-2] [INFO] [1797781983.116271792] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[spawner-6] [INFO] [1797781983.139278825] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ruby $(which gz) sim-2] [INFO] [1797781983.140276628] [controller_manager]: Configuring controller 'joint_state_broadcaster'
+[ruby $(which gz) sim-2] [INFO] [1797781983.140535163] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[spawner-6] [INFO] [1797781983.171238342] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[INFO] [spawner-6]: process has finished cleanly [pid 126141]
+[INFO] [spawner-7]: process started with pid [126156]
+[ruby $(which gz) sim-2] [INFO] [1797781983.537046970] [controller_manager]: Loading controller 'ackermann_steering_controller'
+[spawner-7] [INFO] [1797781983.566871095] [spawner_ackermann_steering_controller]: [94mLoaded [1mackermann_steering_controller[0m
+[ruby $(which gz) sim-2] [INFO] [1797781983.567917998] [controller_manager]: Configuring controller 'ackermann_steering_controller'
+[ruby $(which gz) sim-2] [INFO] [1797781983.568040127] [ackermann_steering_controller]: Ackermann odom configure successful
+[ruby $(which gz) sim-2] [INFO] [1797781983.572679067] [ackermann_steering_controller]: configure successful
+[spawner-7] [INFO] [1797781983.594535818] [spawner_ackermann_steering_controller]: [92mConfigured and activated [1mackermann_steering_controller[0m
+[INFO] [spawner-7]: process has finished cleanly [pid 126156]
+[ruby $(which gz) sim-2] [WARN] [1797782032.115034410] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.171573920] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.230966853] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.281466486] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.340974161] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.391634727] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.451169782] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.501520939] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.561057006] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.611343551] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.671034929] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.721299967] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.781405865] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.841390898] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.901003072] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782034.951399538] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.011393540] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.071444739] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.131388714] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.191358354] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.251239702] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.301509603] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.361026624] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.413578084] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.473319165] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.525917417] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.576214046] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.636285620] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.696163560] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.746344797] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.806739417] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.864841955] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.922964056] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782035.983057989] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.039395364] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.089615292] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.144749435] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.195425146] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.249809546] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.310099883] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.364002965] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.414472476] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.467668618] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.527629727] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.579122558] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.638841871] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.698875929] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.749059648] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.809107136] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.868820305] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.928852148] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782036.988721308] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.039302167] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.099207999] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.158963886] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.219070774] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.269124349] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.329185098] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.388978275] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.448874577] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.509117831] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.569165491] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.629071323] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.688695254] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.739166245] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.799140044] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.859102088] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.918744388] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782037.978732178] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.029013009] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.089081691] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.148986248] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.208960215] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.259366144] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.319145601] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.378987242] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.439101602] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.498748412] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.548881761] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.608890143] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.659151379] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.719099300] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.770682245] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.821009153] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.873202429] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.923381177] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782038.983177099] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.043273688] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.103074854] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.153776021] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.210836128] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.261498391] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.318342852] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.368557290] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.423253790] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.473759205] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.527593066] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.578618712] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.631503176] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.682007569] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.734780984] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.785378958] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.836790497] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.896411655] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782039.946827366] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782040.006804905] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782040.066805194] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782040.126732357] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782040.186860732] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[ruby $(which gz) sim-2] [WARN] [1797782040.246767681] [ackermann_steering_controller]: Use of Twist message without stamped is deprecated and it will be removed in ROS 2 J-Turtle version. Use '~/reference' topic with 'geometry_msgs::msg::TwistStamped' message type in the future.
+[twist_mux-4] [INFO] [1797782043.445352334] [rclcpp]: signal_handler(signum=2)
+[robot_state_publisher-1] [INFO] [1797782043.445359620] [rclcpp]: signal_handler(signum=2)
+[parameter_bridge-3] [INFO] [1797782043.445362305] [rclcpp]: signal_handler(signum=2)
+[ruby $(which gz) sim-2] [INFO] [1797782043.445370803] [rclcpp]: signal_handler(signum=2)
+[ruby $(which gz) sim-2] [INFO] [1797782043.476553116] [controller_manager]: Shutdown request received....
+[ruby $(which gz) sim-2] [INFO] [1797782043.476678513] [controller_manager]: Shutting down all controllers in the controller manager.
+[ruby $(which gz) sim-2] [INFO] [1797782043.476708737] [controller_manager]: Deactivating controller 'joint_state_broadcaster'
+[ruby $(which gz) sim-2] [INFO] [1797782043.476762802] [controller_manager]: Shutting down controller 'joint_state_broadcaster'
+[ruby $(which gz) sim-2] [INFO] [1797782043.476846250] [controller_manager]: Deactivating controller 'ackermann_steering_controller'
+[ruby $(which gz) sim-2] [INFO] [1797782043.476884030] [controller_manager]: Shutting down controller 'ackermann_steering_controller'
+[ruby $(which gz) sim-2] [INFO] [1797782043.476928395] [resource_manager]: 'deactivate' hardware 'MittSystem' 
+[ruby $(which gz) sim-2] [INFO] [1797782043.476973461] [resource_manager]: Successful 'deactivate' of hardware 'MittSystem'
+[ruby $(which gz) sim-2] [INFO] [1797782043.476985987] [resource_manager]: 'shutdown' hardware 'MittSystem' 
+[ruby $(which gz) sim-2] [INFO] [1797782043.477000659] [resource_manager]: Successful 'shutdown' of hardware 'MittSystem'
+[ruby $(which gz) sim-2] [INFO] [1797782043.477014749] [controller_manager]: Shutting down the controller manager.
+[INFO] [twist_mux-4]: process has finished cleanly [pid 125859]
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 125853]
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 125857]
+[INFO] [ruby $(which gz) sim-2]: process has finished cleanly [pid 125855]
+[INFO] [launch]: process[ruby $(which gz) sim-2] was required: shutting down launched system

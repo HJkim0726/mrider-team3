@@ -1,0 +1,9 @@
+hardware 1/4, gazebo 3/0, other 0/0 (only twin / only vehicle)
+  [PASS  ] 컨트롤러 (이름, 타입, 상태): 2줄 같음
+  [PASS  ] 하드웨어 인터페이스 (command/state, claimed): 18줄 같음
+  [PASS  ] 하드웨어 컴포넌트 (이름, 상태, 인터페이스): 8줄 같음
+  [PASS  ] 컨트롤러 파라미터 (ackermann_steering_controller): 28개 중 다른 것: 없음; 원래 다른 것: /clock 구독 QoS (sim 시계일 때만 생김), robot_description (URDF는 아래 URDF 항목에서 비교), use_sim_time (twin은 sim 시계)
+  [PASS  ] 컨트롤러 파일 (vehicle_config.controllers_for가 만든 것): 주석 빼고 같음
+  [PASS  ] URDF (둘 다 실행 중인 robot_description): `<hardware>` 안 1/4, `<gazebo>` 3/0, 그 밖 0/0 (twin만/실차만)
+  [PASS  ] 플러그인 위쪽 노드가 양쪽에 다 있음 (/controller_manager, /ackermann_steering_controller, /joint_state_broadcaster, /robot_state_publisher, /twist_mux): 모두 있음
+  [PASS  ] 한쪽에만 있는 노드가 모두 플러그인 아래쪽: 모두 이유 있음

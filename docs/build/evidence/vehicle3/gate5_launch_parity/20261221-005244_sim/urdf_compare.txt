@@ -1,0 +1,18 @@
+twin:    /home/lysu/git/mrider-team3/docs/build/evidence/vehicle3/gate5_launch_parity/20261221-005244_sim/robot_description_sim.urdf (676 elements)
+vehicle: /home/lysu/git/mrider-team3/docs/build/evidence/vehicle3/gate5_launch_parity/20261221-005244_sim/robot_description_real.urdf (676 elements)
+
+== <ros2_control>/<hardware> (expected: the plugin)
+  only sim : /robot[mitt]/ros2_control[MittSystem]/hardware/plugin |  | gz_ros2_control/GazeboSimSystem
+  only real: /robot[mitt]/ros2_control[MittSystem]/hardware/param[track_width] |  | 0.442
+  only real: /robot[mitt]/ros2_control[MittSystem]/hardware/param[wheel_radius] |  | 0.0975
+  only real: /robot[mitt]/ros2_control[MittSystem]/hardware/param[wheelbase] |  | 0.535
+  only real: /robot[mitt]/ros2_control[MittSystem]/hardware/plugin |  | mitt_hardware/MittSystem
+
+== <gazebo> (expected: twin only)
+  only sim : /robot[mitt]/gazebo |  | 
+  only sim : /robot[mitt]/gazebo/plugin[gz_ros2_control::GazeboSimROS2ControlPlugin] | filename="gz_ros2_control-system" | 
+  only sim : /robot[mitt]/gazebo/plugin[gz_ros2_control::GazeboSimROS2ControlPlugin]/parameters |  | /tmp/mitt_vehicle3_controllers_lysu.yaml
+
+== ANYWHERE ELSE (gate 5: must be empty)
+  (none)
+

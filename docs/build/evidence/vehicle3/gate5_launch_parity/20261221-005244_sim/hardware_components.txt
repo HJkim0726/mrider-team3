@@ -1,0 +1,10 @@
+Hardware Component 1
+	name: MittSystem
+	type: 
+	plugin name: 
+	state: id=3 label=active
+	command interfaces
+		front_left_steer_joint/position [available] [claimed]
+		front_right_steer_joint/position [available] [claimed]
+		rear_left_wheel_joint/velocity [available] [claimed]
+		rear_right_wheel_joint/velocity [available] [claimed]

@@ -1,0 +1,51 @@
+{
+  "pass": true,
+  "phases": [
+    {
+      "phase": "deadman released, stick at rest",
+      "seconds": 2.0,
+      "moved_m": 4.238047439594652e-19,
+      "turned_deg": 0.0,
+      "speed_end_mps": 2.5568617542623985e-19
+    },
+    {
+      "phase": "LB + left stick forward",
+      "seconds": 3.0,
+      "moved_m": 1.4949999998963797,
+      "turned_deg": 2.5444437451708134e-14,
+      "speed_end_mps": 0.4999999999710744
+    },
+    {
+      "phase": "LB + forward + right stick left",
+      "seconds": 3.0,
+      "moved_m": 1.4306173048203705,
+      "turned_deg": 55.77972141525585,
+      "speed_end_mps": 0.4999999622005859
+    },
+    {
+      "phase": "stick forward, LB released",
+      "seconds": 3.0,
+      "moved_m": 0.0049999968500377455,
+      "turned_deg": 0.19876552363015168,
+      "speed_end_mps": 1.5731843261832253e-16
+    }
+  ],
+  "checks": [
+    {
+      "check": "nothing moves with the deadman released",
+      "ok": true
+    },
+    {
+      "check": "LB + stick drives forward (> 0.2 m)",
+      "ok": true
+    },
+    {
+      "check": "steering stick turns the car (> 5 deg)",
+      "ok": true
+    },
+    {
+      "check": "releasing LB stops it (|speed| < 0.05 m/s at the end)",
+      "ok": true
+    }
+  ]
+}

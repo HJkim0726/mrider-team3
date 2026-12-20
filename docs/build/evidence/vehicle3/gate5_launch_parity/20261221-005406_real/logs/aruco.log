@@ -1,0 +1,108 @@
+[INFO] [launch]: All log files can be found below /home/lysu/.ros/log/2026-12-21-00-54-08-045909-LYSU-126650
+[INFO] [launch]: Default logging verbosity is set to INFO
+[33mWarning: Parameter 'rviz' is not supported. Supported parameters are:
+['accel_fps', 'accelerate_gpu_with_glsl', 'align_depth.enable', 'angular_velocity_cov', 'base_frame_id', 'camera_name', 'camera_namespace', 'clip_distance', 'colorizer.enable', 'config_file', 'decimation_filter.enable', 'decimation_filter.filter_magnitude', 'depth_mapping_camera.labeled_point_cloud_profile', 'depth_mapping_camera.occupancy_profile', 'depth_module.color_format', 'depth_module.color_profile', 'depth_module.depth_format', 'depth_module.depth_profile', 'depth_module.enable_auto_exposure', 'depth_module.exposure', 'depth_module.exposure.1', 'depth_module.exposure.2', 'depth_module.gain', 'depth_module.gain.1', 'depth_module.gain.2', 'depth_module.hdr_enabled', 'depth_module.infra1_format', 'depth_module.infra2_format', 'depth_module.infra_format', 'depth_module.infra_profile', 'depth_module.inter_cam_sync_mode', 'device_type', 'diagnostics_period', 'disparity_filter.enable', 'enable_accel', 'enable_color', 'enable_depth', 'enable_gyro', 'enable_infra', 'enable_infra1', 'enable_infra2', 'enable_labeled_point_cloud', 'enable_motion', 'enable_occupancy', 'enable_rgbd', 'enable_safety', 'enable_sync', 'gyro_fps', 'hdr_merge.enable', 'hole_filling_filter.enable', 'initial_reset', 'json_file_path', 'linear_accel_cov', 'log_level', 'motion_fps', 'occupancy_occupied_threshold', 'output', 'pointcloud.allow_no_texture_points', 'pointcloud.enable', 'pointcloud.ordered_pc', 'pointcloud.stream_filter', 'pointcloud.stream_index_filter', 'publish_tf', 'reconnect_timeout', 'rgb_camera.color_format', 'rgb_camera.color_profile', 'rgb_camera.enable_auto_exposure', 'rosbag_filename', 'rosbag_loop', 'rotation_filter.enable', 'rotation_filter.rotation', 'safety_camera.safety_mode', 'serial_no', 'spatial_filter.enable', 'temporal_filter.enable', 'tf_prefix', 'tf_publish_rate', 'unite_imu_method', 'usb_port_id', 'wait_for_device_timeout'][0m
+[33mWarning: Parameter 'camera' is not supported. Supported parameters are:
+['accel_fps', 'accelerate_gpu_with_glsl', 'align_depth.enable', 'angular_velocity_cov', 'base_frame_id', 'camera_name', 'camera_namespace', 'clip_distance', 'colorizer.enable', 'config_file', 'decimation_filter.enable', 'decimation_filter.filter_magnitude', 'depth_mapping_camera.labeled_point_cloud_profile', 'depth_mapping_camera.occupancy_profile', 'depth_module.color_format', 'depth_module.color_profile', 'depth_module.depth_format', 'depth_module.depth_profile', 'depth_module.enable_auto_exposure', 'depth_module.exposure', 'depth_module.exposure.1', 'depth_module.exposure.2', 'depth_module.gain', 'depth_module.gain.1', 'depth_module.gain.2', 'depth_module.hdr_enabled', 'depth_module.infra1_format', 'depth_module.infra2_format', 'depth_module.infra_format', 'depth_module.infra_profile', 'depth_module.inter_cam_sync_mode', 'device_type', 'diagnostics_period', 'disparity_filter.enable', 'enable_accel', 'enable_color', 'enable_depth', 'enable_gyro', 'enable_infra', 'enable_infra1', 'enable_infra2', 'enable_labeled_point_cloud', 'enable_motion', 'enable_occupancy', 'enable_rgbd', 'enable_safety', 'enable_sync', 'gyro_fps', 'hdr_merge.enable', 'hole_filling_filter.enable', 'initial_reset', 'json_file_path', 'linear_accel_cov', 'log_level', 'motion_fps', 'occupancy_occupied_threshold', 'output', 'pointcloud.allow_no_texture_points', 'pointcloud.enable', 'pointcloud.ordered_pc', 'pointcloud.stream_filter', 'pointcloud.stream_index_filter', 'publish_tf', 'reconnect_timeout', 'rgb_camera.color_format', 'rgb_camera.color_profile', 'rgb_camera.enable_auto_exposure', 'rosbag_filename', 'rosbag_loop', 'rotation_filter.enable', 'rotation_filter.rotation', 'safety_camera.safety_mode', 'serial_no', 'spatial_filter.enable', 'temporal_filter.enable', 'tf_prefix', 'tf_publish_rate', 'unite_imu_method', 'usb_port_id', 'wait_for_device_timeout'][0m
+[INFO] [launch.user]: 🚀 Launching as Normal ROS Node
+[INFO] [realsense2_camera_node-1]: process started with pid [126656]
+[INFO] [aruco_detector.py-2]: process started with pid [126658]
+[realsense2_camera_node-1] [0m[INFO] [1797782048.173298548] [camera.camera]: RealSense ROS v4.59.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.173378205] [camera.camera]: Built with LibRealSense v2.59.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.173388647] [camera.camera]: Running with LibRealSense v2.59.2[0m
+[realsense2_camera_node-1]  21/12 00:54:08,173 WARNING [126474908595776] (context.cpp:42) No valid configuration file found at : /home/lysu/.realsense-config.json loading defaults
+[realsense2_camera_node-1] [0m[INFO] [1797782048.345109301] [camera.camera]: Device with serial number 117222251496 was found.
+[realsense2_camera_node-1] [0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.346637339] [camera.camera]: Device with physical ID /sys/devices/pci0000:00/0000:00:08.3/0000:36:00.3/usb8/8-1/8-1:1.0/video4linux/video2 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.346658032] [camera.camera]: Device with name RealSense D455 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.346938832] [camera.camera]: Device with port number 8-1 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.346961550] [camera.camera]: Device USB type: 3.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.346978896] [camera.camera]: Starting device RealSense D455 (Product ID: 0x0B5C)[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.347055587] [camera.camera]: getParameters...[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.348758141] [camera.camera]: JSON file is not provided[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.348795630] [camera.camera]: Device Name: RealSense D455[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.348966719] [camera.camera]: Device Serial No: 117222251496[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.348981019] [camera.camera]: Device physical port: /sys/devices/pci0000:00/0000:00:08.3/0000:36:00.3/usb8/8-1/8-1:1.0/video4linux/video2[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.348992173] [camera.camera]: Device FW version: 5.17.0.10[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.349002244] [camera.camera]: Device Product ID: 0x0B5C[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.349010802] [camera.camera]: Sync Mode: Off[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.500902754] [camera.camera]: Set ROS param depth_module.depth_profile to default: 848x480x30[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.501328989] [camera.camera]: Set ROS param depth_module.infra_profile to default: 848x480x30[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.505809376] [camera.camera]: Set ROS param rgb_camera.color_profile to default: 1280x720x30[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.506539198] [camera.camera]: Set ROS param gyro_fps to default: 200[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.506614887] [camera.camera]: Set ROS param accel_fps to default: 100[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.511333774] [camera.camera]: Stopping Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.511430387] [camera.camera]: Stopping Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.534911807] [camera.camera]: Starting Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.537566020] [camera.camera]: Open profile: stream_type: Depth(0), Format: Z16, Width: 848, Height: 480, FPS: 30[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.553969109] [camera.camera]: Starting Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.581690872] [camera.camera]: Open profile: stream_type: Color(0), Format: RGB8, Width: 1280, Height: 720, FPS: 30[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782048.589707182] [camera.camera]: RealSense Node Is Up![0m
+[aruco_detector.py-2] [INFO] [1797782048.684672846] [aruco_detector]: looking for DICT_4X4_50 id 1 (8.0 cm) on /camera/camera/color/image_raw
+[aruco_detector.py-2] [INFO] [1797782049.147620512] [aruco_detector]: camera intrinsics received (1280x720)
+[aruco_detector.py-2] [INFO] [1797782049.180041769] [aruco_detector]: marker 1 FOUND
+[aruco_detector.py-2] [INFO] [1797782049.181111288] [aruco_detector]: marker 1: dist 0.522 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782050.184733767] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782051.197612753] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782052.231337417] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782053.232783243] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782054.257306548] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782055.271902171] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782056.304181777] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782057.338999638] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782058.363385332] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782059.364537294] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782060.366443004] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782061.370208401] [aruco_detector]: marker 1: dist 0.525 m (x -0.002, y -0.103, z +0.515)
+[aruco_detector.py-2] [INFO] [1797782062.379362607] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782063.383030171] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782064.383064697] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782065.383098710] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782066.417931245] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782067.419694134] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782068.421120773] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782069.422020085] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782070.424415289] [aruco_detector]: marker 1: dist 0.522 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782071.449240335] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782072.450652610] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782073.460949241] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782074.485874821] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782075.500273882] [aruco_detector]: marker 1: dist 0.522 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782076.532495520] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782077.534113988] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782078.534322335] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782079.536740817] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782080.562213496] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782081.595208189] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782082.607795314] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782083.640955959] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782084.665574340] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782085.677906459] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782086.680241179] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782087.680768645] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782088.716051441] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782089.749793784] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782090.751509768] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782091.768574993] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782092.769249494] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782093.785772216] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782094.787518868] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782095.814903835] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.513)
+[aruco_detector.py-2] [INFO] [1797782096.840720349] [aruco_detector]: marker 1: dist 0.523 m (x -0.002, y -0.103, z +0.512)
+[aruco_detector.py-2] [INFO] [1797782097.856944797] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782098.862715609] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782099.892542969] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782100.910303686] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782101.916267062] [aruco_detector]: marker 1: dist 0.520 m (x -0.002, y -0.102, z +0.510)
+[aruco_detector.py-2] [INFO] [1797782102.943188048] [aruco_detector]: marker 1: dist 0.522 m (x -0.002, y -0.103, z +0.512)
+[realsense2_camera_node-1] [0m[INFO] [1797782103.404899694] [rclcpp]: signal_handler(signum=2)[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.405309819] [camera.camera]: Stopping RealSense device...[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.407216751] [camera.camera]: Stop Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.407269363] [camera.camera]: Close Sensor. [0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.410876109] [camera.camera]: Close Sensor - Done. [0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.410915132] [camera.camera]: Stop Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.410936527] [camera.camera]: Close Sensor. [0m
+[INFO] [aruco_detector.py-2]: process has finished cleanly [pid 126658]
+[realsense2_camera_node-1] [0m[INFO] [1797782103.844014805] [camera.camera]: Close Sensor - Done. [0m
+[realsense2_camera_node-1] [0m[INFO] [1797782103.847536686] [camera.camera]: Closing RealSense device...[0m
+[INFO] [realsense2_camera_node-1]: process has finished cleanly [pid 126656]

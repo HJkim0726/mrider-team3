@@ -1,0 +1,14 @@
+[INFO] [launch]: All log files can be found below /home/lysu/.ros/log/2026-12-21-00-53-51-085325-LYSU-126454
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [joy_node-1]: process started with pid [126458]
+[INFO] [teleop_node-2]: process started with pid [126460]
+[teleop_node-2] [INFO] [1797782031.168869857] [TeleopTwistJoy]: Teleop enable button 4.
+[teleop_node-2] [INFO] [1797782031.168944793] [TeleopTwistJoy]: Turbo on button 5.
+[teleop_node-2] [INFO] [1797782031.168952099] [TeleopTwistJoy]: Linear axis x on 1 at scale 0.500000.
+[teleop_node-2] [INFO] [1797782031.168959185] [TeleopTwistJoy]: Turbo for linear axis x is scale 1.000000.
+[teleop_node-2] [INFO] [1797782031.168962883] [TeleopTwistJoy]: Angular axis yaw on 3 at scale 0.800000.
+[teleop_node-2] [INFO] [1797782031.168967764] [TeleopTwistJoy]: Turbo for angular axis yaw is scale 1.000000.
+[teleop_node-2] [INFO] [1797782043.445416170] [rclcpp]: signal_handler(signum=2)
+[joy_node-1] [INFO] [1797782043.445418916] [rclcpp]: signal_handler(signum=2)
+[INFO] [teleop_node-2]: process has finished cleanly [pid 126460]
+[INFO] [joy_node-1]: process has finished cleanly [pid 126458]

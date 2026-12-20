@@ -1,0 +1,6 @@
+## ros2_control_node
+/opt/ros/humble/lib/controller_manager/ros2_control_node --ros-args --params-file /tmp/launch_params_bsobxm22 --params-file /tmp/mitt_vehicle3_controllers_lysu.yaml
+
+## micro_ros_agent
+/home/lysu/git/uros_ws/install/micro_ros_agent/lib/micro_ros_agent/micro_ros_agent serial --dev /dev/ttyACM0 -b 115200 --ros-args -r __node:=micro_ros_agent
+
