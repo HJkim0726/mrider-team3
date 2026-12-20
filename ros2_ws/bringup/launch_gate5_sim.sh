@@ -76,7 +76,7 @@ set -uo pipefail
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="${REPO}/docs/build/evidence/vehicle${VEHICLE}/gate5_launch_parity/${STAMP}_sim"
 LOGS="${OUT}/logs"
-TOOLS="${BRINGUP_DIR}/gate5_sim_tools.py"
+TOOLS="${BRINGUP_DIR}/gate5_tools.py"
 STEP=0
 STEPS=6
 
