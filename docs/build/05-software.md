@@ -12,14 +12,22 @@ the micro-ROS agent from source, and verify `DbwCommand`/`DbwStatus` round-trip 
   and the identical launch working in simulation.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
-> Commands are derived from [software.md](../design/software.md). No MRider has been brought
-> up, so package versions and device paths are **unconfirmed**. Record what you actually
+> Commands are derived from [software.md](../design/software.md). Vehicle 3 has since been brought up; the dated execution records below establish the observed environment, not every device path or package version. Record what you actually
 > install — under this architecture, your pinned versions *are* the reproducibility claim
 > ([software.md §6.3](../design/software.md#63-version-pinning)).
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+Vehicle 3 retains the upper `ros2_control`, Ackermann and `twist_mux` interfaces. The real stack adds `marker_steering`, ArUco pose feedback and fused DBW status. The host controller is configured at 50 Hz (Kp=4, Ki=Kd=0, deadband 1°, target limit ±17.2°); this is not a measured 200 Hz steering loop. The indoor EKF retains wheel vx/vy and IMU yaw rate, excluding wheel yaw rate and IMU absolute yaw. `scan_range_fix.py` corrects invalid range metadata and resamples variable-length scans onto a fixed angular grid; missing bins remain infinite. LiDAR yaw is 180° in the baseline YAML. G5 compares upper interfaces with the real vehicle on stands, not real driving performance. See the final measurement record for rates and test limits.
+
+See [scan correction](../../ros2_ws/src/mitt_bringup/scripts/scan_range_fix.py), [scan tests](../../ros2_ws/src/mitt_bringup/test/test_scan_range_fix.py), [indoor EKF](../../ros2_ws/src/mitt_localization/config/ekf_indoor.yaml) and [sensor configuration](../../ros2_ws/src/mitt_description/config/vehicles/vehicle3_sensors.yaml). The scan node also masks vehicle-footprint returns; the driver issue is documented for A1M8 in the code, whereas the presentation identifies the installed sensor as A2. The model designation remains unresolved.
+
+The approximate hallway World reported on slides 30–32 uses 31 walls, a 13.80 m corridor and widths 2.25–3.00 m. Reported scan-to-map median/90th percentile distances are 2.7/21 cm (sim) and 3.1/9.3 cm (real); 32% of simulated returns hit artificial closure walls. The 42.5 m scripted joystick run reports 0.30 m minimum clearance, 0.72 m endpoint odometry position difference and +2.1° heading difference. The repository contains `depot.sdf`, not the reported hallway World source or its run logs. The results are recorded in the final presentation; the original run data are unavailable for reproduction.
+
 
 ## 5.1 What is reused and what is new
 
@@ -275,12 +283,12 @@ ros2 launch mitt_bringup sim.launch.py
 
 | Link | Target | Measured | ☐ |
 |---|---|---|---|
-| Command stream (laptop → Teensy) | ≥ 50 Hz | *(record)* | ☐ |
-| Steering position loop (Teensy) | ≥ 200 Hz | *(from step 4)* | ☐ |
+| Command stream (laptop → Teensy) | ≥ 50 Hz | Not measured | ☐ |
+| Steering position loop (Teensy) | ≥ 200 Hz | Host 50 Hz configured; MCU 200 Hz configured | ☐ |
 | Actuation frame (Teensy → MUX → MDDS30) | **measure & pin** | *(from step 4)* | ☐ |
-| Status feedback (Teensy → laptop) | ≥ 50 Hz | *(record)* | ☐ |
-| IMU | ≥ 100 Hz | *(record)* | ☐ |
-| RC override (RC serial) | ~50 Hz | *(record)* | ☐ |
+| Status feedback (Teensy → laptop) | ≥ 50 Hz | 42.8–60 Hz (fused status, bag averages) | ☐ |
+| IMU | ≥ 100 Hz | 100.2 Hz (8 s) | ☐ |
+| RC override (RC serial) | ~50 Hz | Not measured | ☐ |
 
 ## 5.11 Gate to step 6
 
@@ -307,3 +315,26 @@ ros2 launch mitt_bringup sim.launch.py
 ---
 
 **Previous:** [4. Firmware bring-up](04-firmware.md) · **Next:** [6. Bench test](06-bench-test.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Link / test | Vehicle 3 result |
+|---|---|
+| Command stream | Not measured |
+| Steering loop | Host 50 Hz configured; MCU 200 Hz configured |
+| Actuation frame | Not measured |
+| Status | 42.8–60 Hz bag averages; below target |
+| IMU | 100.2 Hz, 8 s |
+| RC override rate | Not measured |
+| Functional tests | Geometry 24 pass/1 skip; bridge 5 pass; 62 lint failures |
+| Headless teleop | 4/4 checks, one run |
+| Sim/real comparison | 8/8 checks, conditional pass; real vehicle stationary on stands |
+| USB / F710 latency | 30 min test not recorded; latency bag lacks input/command topics |
+| Twin hallway | 42.5 m / 108 s, no collision; odometry +0.46% reported |
+
+[Gate 5 comparison](evidence/vehicle3/gate5_launch_parity/20261221-005406_real/compare.md). ROS Humble, Gazebo 8.15.0, gz_ros2_control 0.7.21 in the recorded G5 environment.
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

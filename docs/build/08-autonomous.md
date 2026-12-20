@@ -10,12 +10,10 @@ end-to-end behavior-cloning pipeline (mrover `neural_net/` lineage) for an auton
 - **Expected outcome:** a saved map, successful Nav2 goals, and an autonomous lap.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
 > Derived from [software.md §4–§5](../design/software.md#4-slam-nav2-ekf-configuration-plan).
-> No map has been built, no Nav2 goal executed, and no policy trained on MRider. Every
-> reference in this page is therefore a **fixed value, a target, or the B-MROVER number you
-> are being told not to copy** — never a measurement from this vehicle. [Reference and Yours](index.md#reference-and-yours).
+> Vehicle 3 has produced maps and performed Nav2 trials. The original reference column remains a design reference; the Vehicle 3 results below are separate. No trained policy is established. [Reference and Yours](index.md#reference-and-yours).
 
 > [!CAUTION]
 > **Autonomy does not remove the operator**
@@ -27,6 +25,31 @@ end-to-end behavior-cloning pipeline (mrover `neural_net/` lineage) for an auton
 > lowest authority in the stack** ([safety.md §1.3](../design/safety.md#13-authority-priority-highest-wins)).
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+Vehicle 3 uses the repository scripts below for mapping and saved-map navigation. The following commands document the reproduction procedure. Complete the applicable safety stages first; use a secured stationary setup for preflight. The scripts support `DRY_RUN=1` for checks and command printing. From the repository root, use separate sessions (stop mapping before navigation):
+
+```bash
+MITT_VEHICLE=3 DRY_RUN=1 bash ros2_ws/bringup/launch_slam_mapping.sh
+MITT_VEHICLE=3 MAP=basement9 DRY_RUN=1 bash ros2_ws/bringup/launch_navigation.sh
+```
+
+The reproduction example uses `basement9`; the exact map used in the final trial was not recorded. The mapping script supports `MAP_NAME` and `BAG=1`; the navigation script supports `MAP` and `BAG=1`. For monitoring terminals use vehicle 3/domain 13 and `ROS_LOCALHOST_ONLY=0`, matching the real stack. AMCL requires an initial pose before Nav2 becomes active. Do not start a second LiDAR driver on the same port.
+
+SLAM scan-matching parameters were changed as follows:
+
+| Parameter | Before | After |
+|---|---:|---:|
+| `distance_variance_penalty` | 0.5 | 0.1 |
+| `angle_variance_penalty` | 1.0 | 0.01 |
+| `minimum_angle_penalty` | 0.9 | 0.3 |
+| `minimum_distance_penalty` | 0.5 | 0.3 |
+
+Map distortion and direction correction were compared after the changes. Absolute localization accuracy and loop closure remain unverified. Final Nav2 position-only results include manual RC intervention. Behavior cloning was not verified. The hallway World and original trial logs are not available in the baseline snapshot.
+
+The current [SLAM configuration](../../ros2_ws/src/mitt_navigation/config/slam_toolbox.yaml) retains loop closing enabled; the reported zero map-to-odom yaw correction was observed with loop closing enabled. Slides 47–48 report maximum direction corrections of 8.4°, 22.6°, 26.2° and 0° for basement5/6/7/9 respectively; basement9 still has a 24–30 cm duplicated end-room wall. The values describe map analysis rather than independent ground truth. Slide 39's segment distances (17.5 + 38.6 m) do not sum to the reported 54.5 m total; the total remains provisional because the aggregation method is unresolved. Slide 41 reports zero DBW interruptions for that analysis, not a dedicated 30-minute USB test or sustained ≥50 Hz status.
+
 
 ## 8.1 Order of operations
 
@@ -82,12 +105,12 @@ ros2 run nav2_map_server map_saver_cli -f config/maps/test_course
 
 | Item | Reference | Yours | Why that reference |
 |---|---|---|---|
-| Course dimensions | — *(your course)* | m × m | Decides which goals are reachable: a turn needs more than twice the turning radius of clear floor |
-| Map resolution | **0.05 m/cell** *(fixed)* | | Changing it invalidates the costmap tuning that follows |
-| `max_laser_range` used | — *(your LiDAR)* | m | Record it: a map made at a different range will not localize the same |
-| Loop-closure error at start point | — *(gate: the map closes)* | m | Doubled walls mean drift or bad extrinsics, not a tuning problem |
-| Mapping run duration | — *(your run)* | | |
-| Artifact | `config/maps/test_course.{pgm,yaml}` | | |
+| Course dimensions | — *(your course)* | Not independently measured; map extent 27.3 × 11.55 m | Decides which goals are reachable: a turn needs more than twice the turning radius of clear floor |
+| Map resolution | **0.05 m/cell** *(fixed)* | 0.05 m/cell | Changing it invalidates the costmap tuning that follows |
+| `max_laser_range` used | — *(your LiDAR)* | Runtime not recorded; see SLAM configuration | Record it: a map made at a different range will not localize the same |
+| Loop-closure error at start point | — *(gate: the map closes)* | Not measured as closed loop; endpoint separation 18.3 m | Doubled walls mean drift or bad extrinsics, not a tuning problem |
+| Mapping run duration | — *(your run)* | 424 s | |
+| Artifact | `config/maps/test_course.{pgm,yaml}` | [basement maps](../../ros2_ws/src/mitt_navigation/maps/); exact run map not recorded | |
 
 **Gate:** the map closes, walls are single-thickness (not doubled — doubling means drift or
 bad extrinsics), and the start point returns to itself.
@@ -183,13 +206,13 @@ footprint reaches about 0.8 m ahead of `base_link`.
 
 | Test | Expected | Yours | Why that expectation |
 |---|---|---|---|
-| `minimum_turning_radius` Nav2 reports | **1.05 × your measured radius**, rounded up to 1 cm | m | `ros2 param get /planner_server GridBased.minimum_turning_radius`; anything else means the overlay was not used |
-| Straight-line goal, 5 m | reaches it | | The simplest goal there is; a failure here is localization, not planning |
-| Goal requiring a single turn | reaches it | | First goal the turning radius constrains; an undrivable path means the measured radius is too small |
-| `/scan` returns behind the vehicle | **present over the whole rear half** | | An empty sector is an occlusion: the costmap there is never updated — see the caution above |
-| First reverse segment | driven, operator on the sticks | m | Reverse has been driven in the twin only; yours is the first evidence |
-| Path-tracking error, worst case | — *(your course)* | m | No reference: compare against your own earlier runs |
-| Recoveries (`wait`) triggered | **as few as possible** | | Frequent recoveries mean the costmap or the footprint is wrong, not that Nav2 is working |
+| `minimum_turning_radius` Nav2 reports | **1.05 × your measured radius**, rounded up to 1 cm | 2.06 m calculated target (round up); runtime not recorded | `ros2 param get /planner_server GridBased.minimum_turning_radius`; anything else means the overlay was not used |
+| Straight-line goal, 5 m | reaches it | No isolated 5 m goal record | The simplest goal there is; a failure here is localization, not planning |
+| Goal requiring a single turn | reaches it | Five goal position results recorded below; isolated turn trial not recorded | First goal the turning radius constrains; an undrivable path means the measured radius is too small |
+| `/scan` returns behind the vehicle | **present over the whole rear half** | Not measured across full rear half | An empty sector is an occlusion: the costmap there is never updated — see the caution above |
+| First reverse segment | driven, operator on the sticks | Reverse commands recorded; dedicated trial distance not recorded | Reverse has been driven in the twin only; yours is the first evidence |
+| Path-tracking error, worst case | — *(your course)* | Not measured; endpoint errors below | No reference: compare against your own earlier runs |
+| Recoveries (`wait`) triggered | **as few as possible** | Not recorded | Frequent recoveries mean the costmap or the footprint is wrong, not that Nav2 is working |
 
 **Gate:** goals are reached without repeated recoveries, and the vehicle never
 commands a steering angle it cannot achieve.
@@ -347,3 +370,26 @@ A build guide written from designs is a hypothesis. Yours is the first evidence.
 ---
 
 **Previous:** [7. Manual drive](07-manual-drive.md) · **Back to:** [Build guide overview](index.md) · **See also:** [Learn curriculum](../learn/index.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Mapping / navigation record | Vehicle 3 result |
+|---|---|
+| Mapping | RC, 54.5 m, 424 s |
+| Map extent / resolution | 27.3 × 11.55 m / 0.05 m per cell (map extent, not measured course dimensions) |
+| Endpoint separation | 18.3 m; not a closed loop |
+| Wall discrepancy | 2–47 cm; gate below target |
+| Map artifact | basement series; exact unedited run provenance not recorded |
+| Planner radius | 2.06 m configured target (1.955 × 1.05 rounded up to cm); runtime query not recorded |
+| Goal position errors | 0.43, 0.28, 0.50, 0.28, 0.51 m (AMCL / plan endpoint) |
+| Goal times | 19.4, 17.6, 27.0, 68.2, 84.5 s |
+| Goal outcome | 5/5 within position tolerance; goal 4 RC intervention; full heading/action status not recorded |
+| Mode duration | AUTO 359.5 s, RC 38.7 s, ESTOP 43.5 s; 14 transitions |
+| Earlier analysis | 46.8 m and 0/5 goals; equivalence to final analysis unresolved |
+
+[Maps](../../ros2_ws/src/mitt_navigation/maps/). Final presentation slides 36, 39–42, 47–48. Raw bags and analysis scripts are not included in the baseline. Behavior cloning was not part of the recorded final tests.
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

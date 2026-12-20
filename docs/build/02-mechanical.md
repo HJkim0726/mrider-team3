@@ -13,7 +13,7 @@ reversible.
   reassemblable.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
 > Vehicle #1 was torn down on **2026-11-06**, and what that produced is in the **Reference**
 > column of each record sheet below — the steering header and its polarity, the drive tap's
@@ -25,6 +25,10 @@ reversible.
 > you the procedure and the record sheets; you produce the numbers.
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+Vehicle 3 uses a bonnet-mounted LiDAR and rear-arch D455 instead of the original mast arrangement. The AS5600 mount was attempted but did not provide reliable steering feedback. The geometry record below lists inner and outer wheel angles at a single steering lock. The outer wheel angle is 15° in the final turning comparison (slides 14 and 29) and 18° in the YAML comment; remeasurement is required. `steer_limit_deg: 20.0` is the joint limit, not a separate outer-wheel measurement. The 1.955 m radius is provisional. The sensor transform table in [bench tests](06-bench-test.md) follows the current YAML, not the older 0° LiDAR diagram on slide 23.
 
 ## 2.1 Before you take anything apart
 
@@ -341,8 +345,8 @@ Work in this order and bag-and-tag fasteners by panel.
 | Drive `M1`: tab width × thickness | mm | **6.3 × 0.8** *(#1)* | | Width off the receptacle slot, thickness off the tab |
 | Steering `M2M3`: **pitch**, center to center | mm | ≈ 2.8 *(#1 — unresolved)* | | Across the module's header **pins**, not the plug's cavities. Resolve to 2.50 / 2.54 / 3.00 |
 | Steering: polarity that drives **left** (e.g. *blue positive*) | — | — *(in class 2026-11-09)* | | Stock remote, wheels off the ground — step 2 |
-| Wheelbase (rear axle → front axle) | m | — *(not measured on #1)* | | Tape |
-| Track (wheel separation) | m | — *(not measured on #1)* | | Tape |
+| Wheelbase (rear axle → front axle) | m | — *(not measured on #1)* | 0.535 | Tape |
+| Track (wheel separation) | m | — *(not measured on #1)* | 0.442 (rear only) | Tape |
 | Loaded wheel rolling circumference | m | — *(not measured on #1)* | | Mark tire, roll one revolution |
 
 The last three rows feed the Ackermann parameters in
@@ -381,10 +385,10 @@ Two things must be true of the kingpin bolt, and both were checked on vehicle #1
 
 | Item | Reference | Yours |
 |---|---|---|
-| Kingpin bolt head turns with the road wheel | Yes *(vehicle #1, 2026-10-16)* | |
-| Head spins on the spot | Yes *(vehicle #1, 2026-10-16)* | |
-| Lock-to-lock travel at the kingpin | **≤ 340°** *(limit)* | ° |
-| Clear height above the bolt head | 100 mm *(vehicle #1)* | mm |
+| Kingpin bolt head turns with the road wheel | Yes *(vehicle #1, 2026-10-16)* | Yes (mount arrangement, presentation 46) |
+| Head spins on the spot | Yes *(vehicle #1, 2026-10-16)* | Not measured — axis runout not recorded |
+| Lock-to-lock travel at the kingpin | **≤ 340°** *(limit)* | Not measured — no shaft sweep record |
+| Clear height above the bolt head | 100 mm *(vehicle #1)* | Not measured |
 
 ## 2.4 The steering actuator is the one already fitted
 
@@ -417,10 +421,10 @@ What you do at this step:
 
 | Item | Reference | Yours |
 |---|---|---|
-| Stock steering gearmotor present | Yes *(vehicle #1, 2026-10-01)* | |
-| Markings on the motor can | — *(not read on #1)* | |
-| Winding resistance, minimum, leads subtracted | — *(not measured on #1)* | Ω |
-| Implied stall current | — *(derived)* | A |
+| Stock steering gearmotor present | Yes *(vehicle #1, 2026-10-01)* | Yes |
+| Markings on the motor can | — *(not read on #1)* | Not recorded |
+| Winding resistance, minimum, leads subtracted | — *(not measured on #1)* | Not measured |
+| Implied stall current | — *(derived)* | Not measured — winding resistance unavailable |
 
 > [!NOTE]
 > **If your chassis has no steering motor**
@@ -474,11 +478,11 @@ board. Then turn the steering lock to lock and confirm the angle never wraps.
 
 | Item | Reference | Yours |
 |---|---|---|
-| Bolt head across flats, `HEAD_AF` | 13.3 mm *(vehicle #1, an M8 head)* | mm |
-| Washer top to bolt top, `STACK_H` | — *(not measured on #1; the model's 8.0 is a placeholder)* | mm |
-| Magnet diameter × thickness | 4.04 × 1.63 mm *(the kit's magnet, 2026-10-26)* | mm |
-| Air gap at mid-scale AGC | — *(not built on #1)* | mm |
-| AGC reading at that gap | **40 to 90** *(target, 3.3 V supply)* | |
+| Bolt head across flats, `HEAD_AF` | 13.3 mm *(vehicle #1, an M8 head)* | 13.3 mm design cap dimension; vehicle measurement not recorded |
+| Washer top to bolt top, `STACK_H` | — *(not measured on #1; the model's 8.0 is a placeholder)* | Not measured |
+| Magnet diameter × thickness | 4.04 × 1.63 mm *(the kit's magnet, 2026-10-26)* | 4.04 × 1.63 mm (presentation 45) |
+| Air gap at mid-scale AGC | — *(not built on #1)* | Not measured; model estimate 0.7–2.1 mm |
+| AGC reading at that gap | **40 to 90** *(target, 3.3 V supply)* | Not measured; AGC 128 observed in failure logs |
 
 Strain-relieve the cable at the bracket, and route it away from the steering motor's leads
 ([03-electrical §3.5.2](03-electrical.md#352-sensor-runs-both-are-long-both-pass-a-motor-neither-is-5-v)).
@@ -987,3 +991,22 @@ Before moving to electrical, satisfy yourself that this is still a stock vehicle
 ---
 
 **Previous:** [1. BOM & sourcing](01-bom-sourcing.md) · **Next:** [3. Electrical & wiring](03-electrical.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Item | Vehicle 3 result |
+|---|---|
+| Wheelbase / rear track | 0.535 / 0.442 m |
+| Wheel radius / width | 0.0975 / 0.06 m (unloaded) |
+| Body L × W × H | 0.92 × 0.46 × 0.30 m (width excludes wheels) |
+| Steering at one lock | Inner 20°, outer 15° in final presentation; YAML records 18° |
+| Rear axle turning radius | 1.955 m, one-side record; opposite lock not measured |
+| V1 / V2 / V3 | Stall current and shaft diameter not measured; quantitative shaft travel not recorded |
+| Mounts | Front bonnet LiDAR, rear arch D455 |
+
+Front track and loaded wheel radius were not measured. [Vehicle YAML](../../ros2_ws/src/mitt_description/config/vehicles/vehicle3.yaml).
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

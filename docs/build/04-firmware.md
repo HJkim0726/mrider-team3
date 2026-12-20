@@ -61,11 +61,9 @@ the motor disconnected until the software is trustworthy.
   both override layers are demonstrated.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
-> This procedure is derived from the design documents. No MRider build has been brought up
-> yet, so timings, pin assignments, and library behavior are **unconfirmed**. Treat every
-> number as a target to verify, not a measurement.
+> This procedure is derived from the design documents. Vehicle 3 has since been brought up with external steering effort. The original angle-loop targets remain requirements, not measured results. Use the Vehicle 3 record below for the observed values.
 
 > [!NOTE]
 > **Architecture change**
@@ -77,6 +75,13 @@ the motor disconnected until the software is trustworthy.
 > register map in this build.
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+The original MCU angle-loop instructions below describe the baseline design, not the final Vehicle 3 steering implementation. AS5600 magnetic faults led to D455/ArUco pose feedback, transformed to the vehicle frame and referenced to the straight-ahead pose. `marker_steering` runs the host loop at 50 Hz and sends `/mitt/dbw/effort_command` to the Teensy; the MCU retains its configured 200 Hz loop. The host combines `/mitt/dbw/teensy_status` with the estimated steering angle into `/mitt/dbw/status`. The external-effort configuration bypasses the original AS5600 validity and angle-based protection path. Host timeout and StallGuard are implemented, but StallGuard limits steering output only; physical safety equivalence has not been demonstrated. The replacement controller requires its own calibration and validation procedure. See the hardware safety record before any powered test.
+
+Configuration references: [vehicle firmware](../../firmware/vehicle/src/vehicle_config.hpp) and [host steering settings](../../ros2_ws/src/mitt_control/config/marker_steering.yaml). The active ratio is 1.0; 0.69 is an analysis candidate, not a validated calibration. The configured measurement and target timeouts are 0.30 s and 0.50 s; stall detection uses 1.5 s and approximately 1.5° movement. The initial marker-yaw test (slides 16–18) is not the final TF-based feedback algorithm or an independent road-wheel accuracy test.
+
 
 ## 4.1 The datapath you are building
 
@@ -496,3 +501,22 @@ different control feel and you should not discover that during an incident.
 ---
 
 **Next:** [5. Software & ROS 2 setup](05-software.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Test | Result |
+|---|---|
+| AS5600 | 18,601 rows; 15,993 magnetic fault rows (86.0%); left/center/right RAW 3460/3556/3524 |
+| Replacement | D455 ArUco, 50 Hz host loop; 159/159 frames in initial 16 s test |
+| Encoder | 5 m × 2, −279 counts each; 0.017921 m/count |
+| IMU | 100.2 Hz over 8 s; CCW yaw change 193.0°, gyro integral 191.3° |
+| DBW | 60 Hz short test; later bag averages 42.8–60 Hz |
+| Steering step, RMS, drift, backlash, disturbance | Not measured: no independent wheel-angle response traces |
+| PWM frame / watchdog / signal loss | Physical measurements not recorded |
+
+[IMU test](evidence/vehicle3/2026-12-19-imu-check.md). Firmware in that test: `4fa789c` with local changes; final flashed version not recorded.
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

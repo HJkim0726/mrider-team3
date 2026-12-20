@@ -12,11 +12,11 @@ rail isolation and default-to-stock behavior before energizing anything downstre
   traction power only.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
 > This wiring plan is derived from the
 > [architecture.md power tree](../design/architecture.md#5-power-tree-and-safetyauthority-chain)
-> and [safety.md](../design/safety.md). It has **not** been built. Fuse values, wire gauges,
+> and [safety.md](../design/safety.md). The original plan was unvalidated; Vehicle 3 has since been assembled and partially tested. Fuse values, wire gauges,
 > and relay contact ratings depend on the stall currents you measured in step 2, so the record
 > sheets below carry the **limit** each one must clear rather than a number from vehicle #1 —
 > [Reference and Yours](index.md#reference-and-yours).
@@ -29,6 +29,10 @@ rail isolation and default-to-stock behavior before energizing anything downstre
 > motor driver, and keep the vehicle wheels-off until step 7.
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+The Vehicle 3 wiring record distinguishes the CH5 signal MUX (Teensy versus receiver) from K1–K4 motor-path selection (stock ECU versus MDDS30). K0 cuts traction power. Fuse ratings in the diagrams are design values; F3 installation and the complete physical safety matrix remain unconfirmed. Powered testing and driving remain subject to the prescribed safety-stage clearance.
 
 ## 3.1 The two rails
 
@@ -1780,13 +1784,13 @@ wheels off the ground regardless.
 
 | Test | Expected | Observed | Pass |
 |---|---|---|---|
-| Power-up default state | STOCK | *(record)* | ☐ |
-| Coil energize → DBW | contacts transfer | *(record)* | ☐ |
-| Coil de-energize → STOCK | contacts return | *(record)* | ☐ |
-| Logic-rail loss with coil energized | reverts to STOCK | *(record)* | ☐ |
-| E-stop with coil energized | traction cut **and** STOCK | *(record)* | ☐ |
-| E-stop latches until manual reset | latched | *(record)* | ☐ |
-| 10× repeat, no chatter | consistent | *(record)* | ☐ |
+| Power-up default state | STOCK | STOCK design; physical startup record unavailable | ☐ |
+| Coil energize → DBW | contacts transfer | Qualitative transfer demonstration | ☐ |
+| Coil de-energize → STOCK | contacts return | Qualitative transfer demonstration | ☐ |
+| Logic-rail loss with coil energized | reverts to STOCK | Not measured | ☐ |
+| E-stop with coil energized | traction cut **and** STOCK | Qualitative E-stop demonstration; timing and exact conditions unrecorded | ☐ |
+| E-stop latches until manual reset | latched | Not recorded | ☐ |
+| 10× repeat, no chatter | consistent | Not measured | ☐ |
 
 > [!NOTE]
 > **Relay welding is the one failure the MUX cannot self-protect against**
@@ -1819,12 +1823,12 @@ Only after §3.6 and §3.7 pass.
 
 | Measurement | Units | Reference | Yours | Why that reference |
 |---|---|---|---|---|
-| Traction rail, at rest | V | **the pack's nominal, higher when charged** | | `Aroma 6-FM-4.5` VRLA. It is **not** at its nominal while charging — the figures are in [vehicle.md §3.1.1](../design/vehicle.md#311-the-traction-pack-from-its-own-label), stated once so a chassis change cannot leave this page behind |
-| Traction rail, under drive-motor stall | V | **above the driver's input floor** *(limit)* | | Sag is the pack's internal resistance and is expected. The floor, and the C-rate that makes this worth measuring, are in [vehicle.md §3.1.1](../design/vehicle.md#311-the-traction-pack-from-its-own-label) — go below it and the driver drops out mid-drive |
-| Logic rail, at rest | V | **12** *(nominal)* | | Its own LiFePO4 pack, not tapped from traction — §3.1 |
-| Logic rail, during traction stall | V | ≈ at rest | | This is the whole point of the two-rail split |
-| Logic-rail sag under stall | V | **negligible** *(target)* | | A sag means the isolation is inadequate; add hold-up capacitance before continuing |
-| Undervoltage monitor trip point | V | — *(your setting)* | | Record what you set, not what you measured |
+| Traction rail, at rest | V | **the pack's nominal, higher when charged** | Not measured (12 V nominal) | `Aroma 6-FM-4.5` VRLA. It is **not** at its nominal while charging — the figures are in [vehicle.md §3.1.1](../design/vehicle.md#311-the-traction-pack-from-its-own-label), stated once so a chassis change cannot leave this page behind |
+| Traction rail, under drive-motor stall | V | **above the driver's input floor** *(limit)* | Not measured | Sag is the pack's internal resistance and is expected. The floor, and the C-rate that makes this worth measuring, are in [vehicle.md §3.1.1](../design/vehicle.md#311-the-traction-pack-from-its-own-label) — go below it and the driver drops out mid-drive |
+| Logic rail, at rest | V | **12** *(nominal)* | Not measured (12.8 V nominal) | Its own LiFePO4 pack, not tapped from traction — §3.1 |
+| Logic rail, during traction stall | V | ≈ at rest | Not measured | This is the whole point of the two-rail split |
+| Logic-rail sag under stall | V | **negligible** *(target)* | Not measured | A sag means the isolation is inadequate; add hold-up capacitance before continuing |
+| Undervoltage monitor trip point | V | — *(your setting)* | Not recorded | Record what you set, not what you measured |
 
 ## 3.9 Gate to step 4
 
@@ -1852,3 +1856,20 @@ Only after §3.6 and §3.7 pass.
 ---
 
 **Previous:** [2. Vehicle prep & mechanical](02-mechanical.md) · **Next:** [4. Firmware bring-up](04-firmware.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Test / configuration | Result |
+|---|---|
+| Relay transfer / E-stop | Qualitative demonstration; timing and repeat count not recorded |
+| Stock / DBW encoder rate | −36 to −68 / +48 to +80 counts/s (presentation slide 9) |
+| Power rails | 12 V traction and 12.8 V logic nominal; loaded voltage and sag not measured |
+| Fuse design | F1 25 A, F2 5 A, F3 5 A; F3 physical installation not confirmed |
+| RC signal selection | CH5 MUX; halted-MCU recovery and ≤200 ms timing not established |
+
+Continuity, charge-path, latch and 10-repeat results are not recorded. Quantitative safety acceptance remains incomplete.
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

@@ -12,11 +12,11 @@ behave as specified while the vehicle is moving at walking speed.
   under motion.
 
 > [!WARNING]
-> **Draft — not yet validated on hardware**
+> **Draft — partially evaluated on Vehicle 3; full hardware and safety validation remains incomplete.**
 >
 > This is the first-drive protocol derived from
 > [safety.md §6 Stage 5](../design/safety.md#6-bring-up-protocol-staged-wheels-off-first).
-> **No MRider has been driven.** Coast-down distances, joystick scaling and the abort-criteria
+> Vehicle 3 has been driven, but the complete Stage 5 clearance record is unavailable. Coast-down distances, joystick scaling and the abort-criteria
 > thresholds have no vehicle #1 reference at all, so those rows carry a target or a dash —
 > [Reference and Yours](index.md#reference-and-yours).
 
@@ -31,6 +31,10 @@ This step is **Stage 5** of the bring-up protocol. Autonomy (step 8) does not be
 passes.
 
 ---
+
+## Vehicle 3 — Vehicle-specific implementation
+
+Vehicle 3 uses host-based ArUco steering feedback in the ROS command path. Recorded host settings are Kp=4, Ki=Kd=0, 50 Hz, deadband 1° and target limit ±17.2°. Quantitative tuning validation remains incomplete. The Nav2 trial included manual RC intervention; override latency and Stage 5 clearance remain unverified. The original MCU-angle tuning guidance below must not be applied unchanged to the host controller.
 
 ## 7.1 Do not start until all of these are true
 
@@ -130,14 +134,14 @@ commanding anything yet.
 
 | Observation | Units | Reference | Yours | Why that reference |
 |---|---|---|---|---|
-| Drive direction in DBW matches STOCK forward | — | **must match** | | A mismatch is the crossed drive tap in step 4; fix the wire |
-| Which net the driver's `+` feeds for forward | — | — *(per vehicle)* | | Record it so a re-wire can be rebuilt the same way |
-| Steering hunting at rest | — | **none** *(target)* | | Sustained hunting at rest fails bring-up Stage 1 |
-| Left/right travel symmetry | ° | **0** *(ideal)* | | Real asymmetry is expected and must reach the Ackermann config, not be averaged away |
-| Steering dead-band around center | ° | — *(not measured on #1)* | | Large dead-band is a slipped coupler, not a gain problem |
-| Minimum throttle that produces motion | % | — *(not measured on #1)* | | Sets the creep speed every later test walks beside |
-| Logic rail minimum under steer-and-drive load | V | ≈ at rest | | Same two-rail criterion as [03 §3.8](03-electrical.md#38-first-power-on-of-the-traction-rail) |
-| Odometry error over measured distance | % | **≤ 2** *(acceptance)* | | [06 §odometry calibration](06-bench-test.md) verification drive |
+| Drive direction in DBW matches STOCK forward | — | **must match** | Direction correction implemented; paired physical verification not recorded | A mismatch is the crossed drive tap in step 4; fix the wire |
+| Which net the driver's `+` feeds for forward | — | — *(per vehicle)* | Not recorded | Record it so a re-wire can be rebuilt the same way |
+| Steering hunting at rest | — | **none** *(target)* | Not measured | Sustained hunting at rest fails bring-up Stage 1 |
+| Left/right travel symmetry | ° | **0** *(ideal)* | Not measured separately | Real asymmetry is expected and must reach the Ackermann config, not be averaged away |
+| Steering dead-band around center | ° | — *(not measured on #1)* | 1° host setting; physical deadband not measured | Large dead-band is a slipped coupler, not a gain problem |
+| Minimum throttle that produces motion | % | — *(not measured on #1)* | Not measured | Sets the creep speed every later test walks beside |
+| Logic rail minimum under steer-and-drive load | V | ≈ at rest | Not measured | Same two-rail criterion as [03 §3.8](03-electrical.md#38-first-power-on-of-the-traction-rail) |
+| Odometry error over measured distance | % | **≤ 2** *(acceptance)* | Not measured independently (5 m calibration only) | [06 §odometry calibration](06-bench-test.md) verification drive |
 
 ## 7.5 Phase 2 — E-stop under motion
 
@@ -309,3 +313,20 @@ wheels-off after any gain change.
 ---
 
 **Previous:** [6. Bench test & calibration](06-bench-test.md) · **Next:** [8. Autonomous bring-up](08-autonomous.md)
+
+
+## Vehicle 3 — Final measurement record (2026-12-21)
+
+Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+
+| Test | Vehicle 3 result |
+|---|---|
+| RC mapping | 54.5 m in 424 s; moving mean 0.19 m/s, maximum 0.37 m/s |
+| Relay / E-stop | Qualitative demonstration; moving stop time and coast-down trials not recorded |
+| RC recovery / arbitration | Manual intervention in Nav2 goal 4; recovery latency not measured |
+| F710 physical latency | Not measured; input/command topics missing in earlier bag |
+| Stage 5 | Consecutive stage pass dates, thermal/backlash and moving E-stop results not recorded |
+
+Ground driving is subject to official safety-stage clearance.
+
+Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).
