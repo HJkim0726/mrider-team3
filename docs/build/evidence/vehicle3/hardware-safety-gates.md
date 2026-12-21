@@ -1,6 +1,6 @@
 # Vehicle 3 — Hardware and safety gate records
 
-Code baseline: `19da4bc96582aff529afd01e36fd2994be820e6c`; report snapshot: `2e1e0444c2e414807d7fd713b5e28a1b00f3a892` (report-only addition). Test references: final presentation and dated bench records.
+Code baseline: `c7949ccc933099cf1f62d55409f804dc9752c00d`; report snapshot: `d1cc7c2a8095f5675372f9e063d2fd7ec9d3549c` (report-only addition). Test references: final presentation and dated bench records.
 
 Requirements: [DBW numeric contract](../../../design/dbw.md#12-numeric-interface-contract), [safety protocol](../../../design/safety.md), [bench record sheets](../../06-bench-test.md), [manual-drive records](../../07-manual-drive.md), [mechanical records](../../02-mechanical.md).
 

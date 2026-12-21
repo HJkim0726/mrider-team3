@@ -1,6 +1,8 @@
 # Vehicle 3 — Software acceptance gate records
 
-Code baseline: `19da4bc96582aff529afd01e36fd2994be820e6c`; report snapshot: `2e1e0444c2e414807d7fd713b5e28a1b00f3a892` (report-only addition). Test references: final presentation (2026-12-21), earlier experiment summary and dated execution records.
+Code baseline: `c7949ccc933099cf1f62d55409f804dc9752c00d`; report snapshot: `d1cc7c2a8095f5675372f9e063d2fd7ec9d3549c` (report-only addition). Test references: final presentation (2026-12-21), earlier experiment summary and dated execution records.
+
+Commit hashes were rewritten on 2026-12-21 to fix the author only; file trees are identical: 19da4bc → c7949cc, 2e1e044 → d1cc7c2, 9d044a7 → 67b2868. The raw gate 5 records in gate5_launch_parity/ keep the old 9d044a7.
 
 Requirements: [software §8](../../../design/software.md#8-semester-1-scope-and-software-acceptance-gates), [final demo §6](../../../course/announcements/2026-12-21-final-demo.md), [report skeleton](../../../course/final-report.md). Gate numbering follows the final report.
 
@@ -18,7 +20,7 @@ Requirements: [software §8](../../../design/software.md#8-semester-1-scope-and-
 
 ## 1. Build and test
 
-- Procedure/conditions: CI and functional tests reported in PPT slide 36; exact full-suite command, run ID and test log not recorded. Headless Gazebo on ROS Humble, commit `9d044a7`, vehicle 3, simulated joystick inputs, four phases of 2/3/3/3 s.
+- Procedure/conditions: CI and functional tests reported in PPT slide 36; exact full-suite command, run ID and test log not recorded. Headless Gazebo on ROS Humble, commit `67b2868`, vehicle 3, simulated joystick inputs, four phases of 2/3/3/3 s.
 - Evidence: [sim summary](gate5_launch_parity/20261221-005244_sim/summary.md), [environment](gate5_launch_parity/20261221-005244_sim/env.txt), [raw scripted check](gate5_launch_parity/20261221-005244_sim/drive_check.json), [CI definition](../../../../.github/workflows/workspace.yml).
 - Measured phases: deadman released ~0 m; forward 1.495 m; forward/left 1.431 m displacement and 55.78° turn; deadman release 0.005 m displacement and final speed ~0 m/s. Four checks pass in one run. Physical F710 latency and full-suite acceptance remain separate test items.
 - Record limitations: full build/test output, CI run link, linter failure details and final snapshot rerun.
@@ -42,7 +44,7 @@ Requirements: [software §8](../../../design/software.md#8-semester-1-scope-and-
 
 ## 5. Same launch / ADR-SW4
 
-- Procedure/conditions: one headless sim snapshot and one real snapshot on 21 Dec, commit `9d044a7`, ROS Humble. Real vehicle on stands, no driving; D455/ArUco launched separately. Compare controllers, interfaces, components, parameters, config, URDF and node sets.
+- Procedure/conditions: one headless sim snapshot and one real snapshot on 21 Dec, commit `67b2868`, ROS Humble. Real vehicle on stands, no driving; D455/ArUco launched separately. Compare controllers, interfaces, components, parameters, config, URDF and node sets.
 - Evidence: [sim summary](gate5_launch_parity/20261221-005244_sim/summary.md), [real summary](gate5_launch_parity/20261221-005406_real/summary.md), [comparison](gate5_launch_parity/20261221-005406_real/compare.json), [real environment](gate5_launch_parity/20261221-005406_real/env.txt).
 - Eight checks pass; 28 controller parameters match after documented exclusions; URDF outside hardware/Gazebo blocks matches. Real-only camera, marker controller and drivers are classified as below-plugin by the team. The gate is conditionally satisfied because the real configuration uses separate launches and excludes real teleop.
 

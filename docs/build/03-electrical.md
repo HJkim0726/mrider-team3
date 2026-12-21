@@ -1860,7 +1860,7 @@ Only after §3.6 and §3.7 pass.
 
 ## Vehicle 3 — Final measurement record (2026-12-21)
 
-Record date: 2026-12-21. Code revision: `19da4bc`; report revision: `2e1e044`. References: final presentation, dated test records and vehicle configuration.
+Record date: 2026-12-21. Code revision: `c7949cc`; report revision: `d1cc7c2`. References: final presentation, dated test records and vehicle configuration.
 
 | Test / configuration | Result |
 |---|---|
