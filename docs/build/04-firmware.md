@@ -519,4 +519,15 @@ Record date: 2026-12-21. Code revision: `c7949cc`; report revision: `d1cc7c2`. R
 
 [IMU test](evidence/vehicle3/2026-12-19-imu-check.md). Firmware in that test: `4fa789c` with local changes; final flashed version not recorded.
 
+### Vehicle 3 — Drive control update (2026-12-21)
+
+A subsequent firmware update included in `dd80859` changes the drive settings in [vehicle_config.hpp](../../firmware/vehicle/src/vehicle_config.hpp).
+
+| Parameter | Previous | Updated |
+|---|---:|---:|
+| `speedLimitMps` | 0.6 m/s | 0.75 m/s |
+| `maxEffortUs` | 180 μs | 110 μs |
+
+The encoder speed resolution is approximately 0.224 m/s per count over the 80 ms measurement window. The updated [controller](../../firmware/vehicle/src/control.cpp) reduces drive effort when measured speed reaches the configured limit but exceeds it by less than one speed increment; at or above one increment of excess, it commands neutral. Host regression tests for drive effort reduction and neutral output under overspeed passed at revision `dd80859`, using the same compiler options as GitHub Actions CI. Compilation and execution both returned exit code 0. The tests used the previous test configuration of 0.6 m/s and 180 μs. The speed setting is not a measured maximum speed. Post-update quantitative vehicle performance and the final flashed revision remain unverified. Existing measurement and safety records are unchanged.
+
 Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

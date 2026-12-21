@@ -327,6 +327,10 @@ Record date: 2026-12-21. Code revision: `c7949cc`; report revision: `d1cc7c2`. R
 | F710 physical latency | Not measured; input/command topics missing in earlier bag |
 | Stage 5 | Consecutive stage pass dates, thermal/backlash and moving E-stop results not recorded |
 
+### Vehicle 3 — Drive speed control update (2026-12-21)
+
+The firmware update included in `dd80859` addresses repeated braking near the configured speed limit caused by encoder speed quantization. The speed limit setting was increased from 0.6 to 0.75 m/s, while the maximum drive PWM effort was reduced from 180 to 110 μs. See the [firmware guide](04-firmware.md) for the updated control logic. Post-update quantitative driving performance has not been verified; previous driving results and safety-gate assessments remain unchanged.
+
 Ground driving is subject to official safety-stage clearance.
 
 Detailed results: [software gates](evidence/vehicle3/acceptance-gates.md), [hardware and safety gates](evidence/vehicle3/hardware-safety-gates.md), [final report](../course/reports/vehicle3.md).

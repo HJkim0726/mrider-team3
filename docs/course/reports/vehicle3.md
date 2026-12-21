@@ -5,7 +5,7 @@
 | Team                              | MRider 3팀                                                                                                 |
 | Members and tracks                | 황욱조 — E; 이환수 — E/C; 류승지 — E; 이용수 — E; 김현준 — E/C/S; W — 전원 공동 수행 (실제 수행 역할 기준) |
 | Fork                              | [https://github.com/HJkim0726/mrider-team3](https://github.com/HJkim0726/mrider-team3)                     |
-| Fork commit this report describes | `c7949ccc933099cf1f62d55409f804dc9752c00d`                                                                 |
+| Fork commit this report describes | `dd80859570d541477295ec421d5b07bc3f9279f3`                                                                 |
 | Commit hash note                  | 12/21 작성자 정보만 재작성하여 해시 변경(파일 내용 동일): 19da4bc→c7949cc, 2e1e044→d1cc7c2, 9d044a7→67b2868. gate 5 원본 기록(env.txt 등)은 옛 해시로 남아 있음 |
 | Firmware commit on the vehicle    | 12/19 IMU 시험: `4fa789c` + 미커밋 작업 트리. 최종 차량 업로드 커밋은 미확인                               |
 | Bring-up stage passed             | 연속 통과한 최종 Stage 및 날짜 미확인. Stage 5 승인 증거 없음                                              |
@@ -45,7 +45,9 @@ Teensy 4.1은 5 ms(200 Hz) 제어 루프와 micro-ROS를 통해 명령 및 상�
 - BNO085: Wire1, `/imu/data` 발행. 12/19 반시계 회전에서 yaw와 gyro z가 증가하여 REP-103의 회전 부호와 일치하였다. 전체 축 및 절대 정확도 검증은 미완료이다.
 - 5 m 수동 전진 시험 유효 측정 2회에서 각각 −279 counts. 거리 환산 계수 `5/279 = 0.017921 m/count` (무부하 반지름과 36 counts/rev로 계산한 0.017017 m/count보다 약 5.3% 큼)를 `vehicle_config.hpp`에 반영. 보정 이후의 거리 및 속도 추정 정확도는 독립 주행 시험을 통해 검증할 필요가 있다.
 
-차량 3의 [펌웨어 설정](../../../firmware/vehicle/src/vehicle_config.hpp)은 외부 effort 모드(`angleAlwaysOk=true`, `effortCommand=true`), 조향 polarity −1, 구동 polarity +1, 속도 제한 0.6 m/s를 사용한다. 전환 시험에서 순정 −36~−68 counts/s, DBW +48~+80 counts/s가 기록되었으며 릴레이 전환과 E-stop을 시연하였다(발표 9, 11쪽). 외부 effort 모드는 MCU의 각도 기반 보호를 우회하며 수동 RC 경로에는 호스트 카메라 보호가 적용되지 않는다.
+차량 3의 [펌웨어 설정](../../../firmware/vehicle/src/vehicle_config.hpp)은 외부 effort 모드(`angleAlwaysOk=true`, `effortCommand=true`), 조향 polarity −1, 구동 polarity +1을 사용한다. 기준 코드의 구동 속도 제한 설정은 0.6 m/s이다. 전환 시험에서 순정 −36~−68 counts/s, DBW +48~+80 counts/s가 기록되었으며 릴레이 전환과 E-stop을 시연하였다(발표 9, 11쪽). 외부 effort 모드는 MCU의 각도 기반 보호를 우회하며 수동 RC 경로에는 호스트 카메라 보호가 적용되지 않는다.
+
+12/21 후속 펌웨어 수정(`dd80859`에 포함)에서는 엔코더 속도 측정 분해능(80 ms 구간당 1 count, 약 0.224 m/s)으로 인한 반복 제동을 완화하기 위해 구동 속도 제한 설정을 0.6 m/s에서 0.75 m/s로, 최대 구동 PWM effort를 180 μs에서 110 μs로 변경하였다. 제한값 이상에서 한 속도 측정 간격 미만의 초과 구간은 출력을 완화하고, 한 간격 이상 초과하면 중립 출력을 적용한다. 구동 출력 완화 및 과속 시 중립 전환에 대한 호스트 회귀 테스트를 추가하고 통과하였다. `dd80859`에서 GitHub Actions CI와 동일한 컴파일 옵션으로 컴파일 및 실행하였으며 각각 종료 코드 0을 기록하였다. 시험용 설정은 0.6 m/s 및 180 μs이며, 최신 차량 설정에서의 정량적 실차 성능 및 최종 업로드 버전은 미확인이다. 기존 시험 결과는 이전 기준 코드(`c7949cc`) 및 각 시험 당시의 기록으로 유지한다.
 
 [보정 로더](../../../firmware/vehicle/src/calibration_loader.cpp)와 [보정 적용 도구](../../../scripts/apply_vehicle_calibration.py)는 조향 보정값의 EEPROM 저장 및 적용을 지원한다. version 1의 `actuationApproved`는 false이며 구동 승인은 별도 안전 절차를 따른다. 제어 상태기계는 [control.cpp](../../../firmware/vehicle/src/control.cpp), 전장 및 펌웨어 구성은 [전장 기록](../../build/03-electrical.md)과 [펌웨어 기록](../../build/04-firmware.md)에 정리하였다.
 
@@ -301,7 +303,7 @@ RC 매핑은 424 s 동안 54.5 m를 주행하였으며 이동 중 평균 0.19 m/
 
 ## 5. Reproduction
 
-기준은 팀 Fork의 `c7949ccc933099cf1f62d55409f804dc9752c00d`이다. 상단 Fork 주소에서 해당 커밋을 checkout하여 실행한다. 실차 구동은 안전 Stage 순차 통과 및 감독하에서만 허용한다.
+기준은 팀 Fork의 `dd80859570d541477295ec421d5b07bc3f9279f3`이다. 상단 Fork 주소에서 해당 커밋을 checkout하여 실행한다. 실차 구동은 안전 Stage 순차 통과 및 감독하에서만 허용한다.
 
 ### Build and simulation
 
@@ -310,7 +312,7 @@ RC 매핑은 424 s 동안 54.5 m를 주행하였으며 이동 중 평균 0.19 m/
 ```bash
 git clone https://github.com/HJkim0726/mrider-team3.git
 cd mrider-team3
-git checkout c7949ccc933099cf1f62d55409f804dc9752c00d
+git checkout dd80859570d541477295ec421d5b07bc3f9279f3
 source /opt/ros/humble/setup.bash
 source ros2_ws/setup_env.sh
 cd ros2_ws
