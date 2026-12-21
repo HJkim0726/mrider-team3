@@ -199,6 +199,45 @@ void overspeedCutsDriveWithZeroTarget() {
     assert(out.actuation.drivePulseUs == neutralUs);
 }
 
+void overspeedWithinOneTickEasesOff() {
+    // Vehicle 3's drive on 2026-12-21: 5 m per 279 ticks, so the 80 ms window reads in
+    // 0.22 m/s steps and a car near its 0.6 m/s limit reads 0.45 or 0.67 m/s. On 0.67
+    // readings at full stick the drive eases off, but never into neutral, which brakes: that
+    // stopped the car every 0.5 s. One step past the limit is a real overspeed and still cuts.
+    auto config = testConfig();
+    config.drive.metersPerTick = 5.0f / 279.0f;
+    config.drive.speedLimitMps = 0.6f;
+    config.drive.effortUsPerMps = 200;
+    config.drive.slewUsPerSecond = 400;
+    config.drive.maxEffortUs = 180;
+    Rig rig(config);
+    assert(rig.arm().feedback.mode == Mode::manual);
+    rig.input.board.rc.throttle = 1.0f; // full stick: 0.6 m/s, 120 us
+
+    // One speed window: 16 control periods (80 ms), its ticks counted at the end. Every
+    // period stays at least `lowest` us above neutral. Returns the last drive pulse.
+    auto window = [&rig](int32_t ticks, int lowest) {
+        ControlResult out{};
+        for (int i = 0; i < 16; ++i) {
+            if (i == 15) rig.input.board.driveTicks += ticks;
+            out = rig.step();
+            assert(out.actuation.drivePulseUs >= neutralUs + lowest);
+        }
+        return out.actuation.drivePulseUs;
+    };
+    for (int i = 0; i < 3; ++i) window(2, 0); // 0.42-0.45 m/s while ramping up
+    assert(window(2, 0) == neutralUs + 120);
+    assert(window(3, 100) == neutralUs + 118); // 0.67 m/s: eases off, no cut
+    // Held at 0.67: down to the effort for one step below the limit, (0.6 - 0.224) * 200 us,
+    // and no lower, so the drive stays out of the driver's dead band.
+    for (int i = 0; i < 3; ++i) window(3, 75);
+    assert(window(3, 75) == neutralUs + 75);
+    for (int i = 0; i < 2; ++i) window(2, 75);
+    assert(window(2, 75) == neutralUs + 120);  // back to full stick
+    assert(window(4, 0) == neutralUs);         // 0.90 m/s, past one step: cut
+    assert(rig.step().feedback.mode == Mode::manual);
+}
+
 void rejectsImpossibleSteeringScale() {
     auto config = testConfig();
     config.steering.radiansPerCount = std::numeric_limits<float>::max();
@@ -364,6 +403,7 @@ int main() {
     hardwareBypassAndRcLoss();
     effortLimitsAndReverse();
     overspeedCutsDriveWithZeroTarget();
+    overspeedWithinOneTickEasesOff();
     rejectsImpossibleSteeringScale();
     finiteGainsKeepSteeringEffortBounded();
     counterRollover();

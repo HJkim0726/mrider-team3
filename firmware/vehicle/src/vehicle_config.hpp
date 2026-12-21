@@ -43,10 +43,15 @@ constexpr VehicleConfig vehicle3 = []() {
     cfg.drive.encoderReverse = true;
     cfg.drive.metersPerTick = 5.0f / 279.0f;
 
-    cfg.drive.speedLimitMps = 0.6f;
+    // The speed reads in 0.22 m/s steps (one tick per 80 ms window): 0.45, 0.67, 0.90.
+    // A 0.6 limit sat between 0.45 and 0.67, so the limiter acted from 0.42 m/s and the
+    // car surged at full stick. At 0.75 only a 0.90 reading (over 0.63 m/s) reaches it,
+    // and full stick is capped at 110 us (about 0.55 m/s) to stay below that. The effort
+    // per m/s stays 200 so slow commands still start the car (2026-12-21).
+    cfg.drive.speedLimitMps = 0.75f;
     cfg.drive.effortUsPerMps = 200.0f;
     cfg.drive.slewUsPerSecond = 400.0f;
-    cfg.drive.maxEffortUs = 180;
+    cfg.drive.maxEffortUs = 110;
     cfg.drive.polarity = 1;
 
     cfg.receiverFailsafeVerified = true;

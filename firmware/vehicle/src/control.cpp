@@ -146,13 +146,23 @@ float Controller::driveEffort(float target, uint32_t now, float dt) {
     const bool moving = std::abs(speed) > stationarySpeed;
     if (moving || throttle != 0) stoppedAtUs = now;
 
-    if (std::abs(speed) >= config.drive.speedLimitMps ||
-        (moving && requested && requested != sign(speed))) {
+    // The reading moves in steps of one tick per speed window (vehicle 3: 1.8 cm in 80 ms,
+    // 0.22 m/s), so a car at the limit reads up to one step above it. Cut at once only past
+    // that step. Within it, ease toward the effort for one step below the limit (vehicle 3:
+    // 105 us) and no lower: neutral brakes, and cutting at the limit itself stopped vehicle 3
+    // every 0.5 s at full stick (2026-12-21).
+    const float speedStep = std::abs(config.drive.metersPerTick) * (1e6f / speedWindowUs);
+    const float excess = std::abs(speed) - config.drive.speedLimitMps;
+    if (excess >= speedStep || (moving && requested && requested != sign(speed))) {
         throttle = 0;
         return 0;
     }
 
     float desired = clamp(target * config.drive.effortUsPerMps, config.drive.maxEffortUs);
+    if (excess >= 0) {
+        desired = clamp(desired, std::max(0.0f, config.drive.speedLimitMps - speedStep) *
+                                     config.drive.effortUsPerMps);
+    }
     if (requested && direction && direction != requested &&
         (throttle != 0 || now - stoppedAtUs < reversalDwellUs)) {
         desired = 0;
